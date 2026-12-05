@@ -67,7 +67,9 @@
     resetOtp();
     const host = document.createElement('div');
     host.id = 'foodnatiRecaptcha';
-    host.style.position = 'relative';
+    host.style.position = 'fixed';
+    host.style.top = '0';
+    host.style.left = '0';
     host.style.zIndex = '2147483647';
     document.body.appendChild(host);
     verifier = new firebase.auth.RecaptchaVerifier(host.id, {size:'invisible'}, service.app);
@@ -323,6 +325,7 @@
   async function openLogin() {
 
     if (!overlay) return;
+    const openingVersion = version;
     if (!authRestored) {
       try { await readyAuth(); } catch (error) {
         console.error('Session restore failed:', error);
@@ -330,6 +333,7 @@
         return;
       }
     }
+    if (openingVersion !== version) return;
     const savedUser = getUser();
     if (savedUser) {
       if (window.foodnatiLoginFromCheckout) {
@@ -345,6 +349,7 @@
 
     closeProfile();
 
+    if (overlay.parentElement !== document.body) document.body.appendChild(overlay);
     overlay.classList.add('is-open');
 
     overlay.setAttribute(
@@ -387,6 +392,7 @@
     resetOtp();
 
     overlay?.classList.remove('is-open');
+    document.documentElement.classList.remove('fn-login-active');
 
     overlay?.setAttribute(
       'aria-hidden',
@@ -997,6 +1003,7 @@ if (!fromCheckout) {
     /* Edge swipe back: login and profile only. */
     let edgeSwipe = null;
     function swipePage() {
+      if (document.querySelector('iframe[src*="/recaptcha/"][src*="bframe"]') && checking) return null;
       if (overlay.classList.contains('is-open')) return overlay;
       if (profilePage.classList.contains('is-open')) return profilePage;
       return null;
@@ -1119,8 +1126,14 @@ if (!fromCheckout) {
         width:100%!important; background:#fff!important;
         overflow:hidden!important; visibility:visible!important;
         transition:height 180ms cubic-bezier(.22,.61,.36,1);
-        z-index:2147483647!important;
+        z-index:2147483645!important;
       }
+      body > div:has(iframe[src*="/recaptcha/"][src*="bframe"]),
+      body > div:has(iframe[title*="recaptcha challenge" i]) {
+        z-index:2147483647!important; visibility:visible!important;
+      }
+      #foodnatiRecaptcha {z-index:2147483646!important;visibility:visible!important;}
+      iframe[src*="/recaptcha/"] {visibility:visible!important;}
       #mithaiLoginOverlay input {font-size:16px!important;}
       #mithaiLoginOverlay #mithaiOtpInput {font-size:23px!important;}
       #mithaiLoginOverlay .login-bottom-box {
