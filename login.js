@@ -318,7 +318,7 @@
       const input = screen.querySelector('input');
       const finish = code => {
         const uid = auth.currentUser?.uid;
-        if (uid) { localStorage.setItem("foodnati_referral_claim_v1_completed_" + uid, "1"); localStorage.removeItem("foodnati_referral_required_" + uid); }
+        if (uid && code) { localStorage.setItem("foodnati_referral_claim_success_v3_" + uid, "1"); localStorage.removeItem("foodnati_referral_required_" + uid); }
         screen.remove(); resolve(code);
       };
       input.addEventListener('input', () => { input.value = input.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,7); screen.querySelector('.fn-error').textContent = ''; });
@@ -1000,8 +1000,8 @@
           if (request !== version) return;
 
           const referralUid = auth.currentUser.uid;
-          const referralDoneKey = "foodnati_referral_claim_v1_completed_" + referralUid;
-          if (localStorage.getItem(referralDoneKey) !== "1" && (!profiles?.length || localStorage.getItem("foodnati_referral_required_" + referralUid) === "1")) {
+          const referralDoneKey = "foodnati_referral_claim_success_v3_" + referralUid;
+          if (localStorage.getItem(referralDoneKey) !== "1") {
             if (verifier) { try { verifier.clear(); } catch (_) {} verifier = null; }
             document.getElementById("foodnatiRecaptcha")?.remove();
             const referralCode = await askReferralCode();
@@ -1011,7 +1011,6 @@
             }
           }
 
-          localStorage.setItem(referralDoneKey, "1");
           localStorage.removeItem("foodnati_referral_required_" + referralUid);
 
           const session = {
