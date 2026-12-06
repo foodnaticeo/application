@@ -96,6 +96,18 @@ ticketShapePaper.insertAdjacentHTML('afterbegin', `<div class="foodnati-paper-su
 
 
 const shareTicketButton = root.querySelector('.foodnati-share-ticket');
+const shareRewardNote = document.createElement('div');
+shareRewardNote.className = 'foodnati-share-reward-note';
+shareRewardNote.innerHTML = 'Double the happiness<br>₹50 each, just for sharing';
+shareRewardNote.hidden = true;
+root.appendChild(shareRewardNote);
+style.textContent += `
+.foodnati-share-reward-note { position:fixed; left:50%; transform:translateX(-50%); width:95%; text-align:center; color:#fff; font:600 13px/1.45 'DM Sans',sans-serif; z-index:101; opacity:0; transition:opacity .45s ease; pointer-events:none; }
+.foodnati-share-reward-note.is-visible { opacity:1; }
+.foodnati-share-reward-note[hidden] { display:none; }
+@media(prefers-reduced-motion:reduce) { .foodnati-share-reward-note { transition:none; } }
+`;
+
 const outsideBubbles=document.createElement('div');
 outsideBubbles.className='foodnati-share-outside';
 outsideBubbles.setAttribute('aria-hidden','true');
@@ -110,18 +122,21 @@ for(let i=0;i<bubbleCount;i++) {
 }
 function positionShareTicket() {
     const rect=ticketShapePaper.getBoundingClientRect();
-    const top=Math.min(rect.bottom+46,window.innerHeight-70);
+    const top=Math.min(rect.bottom+46,window.innerHeight-120);
     shareTicketButton.style.top=top+'px';
+    shareRewardNote.style.top=(top+74)+'px';
     Object.assign(outsideBubbles.style,{top:top+'px',left:'50%',transform:'translateX(-50%)',width:'min(210px,78vw)',height:'64px'});
 }
 function showShareTicket() {
     if (!host.isConnected || !shareTicketButton.hidden) return;
     positionShareTicket();
     shareTicketButton.hidden=false;
+    shareRewardNote.hidden=false;
     outsideBubbles.hidden=false;
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
         if (!host.isConnected) return;
         shareTicketButton.classList.add('is-visible');
+        shareRewardNote.classList.add('is-visible');
         foodnatiTapHaptic();
     }));
 }
@@ -217,11 +232,11 @@ foodnatiCreateButton.addEventListener('click', async function () {
         const centerY = Math.max(safeTop + finalHeight * scale / 2,
             Math.min(window.innerHeight / 2, safeBottom - finalHeight * scale / 2));
         const dy = centerY - rect.top - finalHeight/2;
-        const target = `translate(${dx}px, ${dy}px) scale(${scale}) rotate(-6deg)`;
+        const target = `translate(${dx}px, ${dy}px) scale(${scale}) rotate(6deg)`;
         if (!reduced && paper.animate) {
             const start = `translateY(${(originalHeight-finalHeight)/2}px) scaleY(${originalHeight/finalHeight})`;
             const below = (originalHeight-finalHeight)/2 + 18;
-            const bottom = `translate(${dx}px, ${below}px) scale(.94) rotate(-6deg)`;
+            const bottom = `translate(${dx}px, ${below}px) scale(.94) rotate(6deg)`;
             paper.animate([
                 {transform:start, offset:0, easing:'cubic-bezier(.4,0,.7,1)'},
                 {transform:bottom, offset:.38, easing:'cubic-bezier(.16,1,.3,1)'},
