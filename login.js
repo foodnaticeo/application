@@ -1,3 +1,4 @@
+
 (() => {
   'use strict';
 
@@ -1246,12 +1247,15 @@ if (!fromCheckout) {
         transition:height 180ms cubic-bezier(.22,.61,.36,1);
         z-index:2147483645!important;
       }
-      body > div:has(iframe[src*="/recaptcha/"][src*="bframe"]),
-      body > div:has(iframe[title*="recaptcha challenge" i]) {
-        z-index:2147483647!important; visibility:visible!important;
+      body.mithai-login-open > div:has(iframe[src*="/recaptcha/"][src*="bframe"]),
+      body.mithai-login-open > div:has(iframe[title*="recaptcha challenge" i]) {
+        z-index:2147483647!important;
       }
-      #foodnatiRecaptcha {z-index:2147483646!important;visibility:visible!important;}
-      iframe[src*="/recaptcha/"] {visibility:visible!important;}
+      body.mithai-login-open #foodnatiRecaptcha {z-index:2147483646!important;}
+      body:not(.mithai-login-open) > div:has(iframe[src*="/recaptcha/"][src*="bframe"]),
+      body:not(.mithai-login-open) > div:has(iframe[title*="recaptcha challenge" i]) {
+        display:none!important; pointer-events:none!important;
+      }
       #mithaiLoginOverlay input {font-size:16px!important;}
       #mithaiLoginOverlay #mithaiOtpInput {font-size:23px!important;}
       #mithaiLoginOverlay .login-bottom-box {
