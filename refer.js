@@ -74,33 +74,6 @@
         root.appendChild(faq);
         const faqInfo = root.querySelector('.foodnati-refer-info');
 
-        // Native device ID availability (iOS and Android).
-        const deviceStatus = document.createElement('button');
-        deviceStatus.type = 'button';
-        deviceStatus.className = 'foodnati-device-status';
-        deviceStatus.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
-        faqInfo.before(deviceStatus);
-        style.textContent += `
-            .foodnati-refer-nav { grid-template-columns: 36px 1fr 36px; }
-            .foodnati-device-status { position:absolute; right:54px; top:50%; transform:translateY(-50%); width:26px; height:36px; display:grid; place-items:center; border:0; background:transparent; color:#ffb5b5; font-size:17px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-            .foodnati-device-status.is-ready { color:#fff; }
-        `;
-        let deviceReason = '';
-        function updateDeviceStatus() {
-            const id = window.FOODNATI_DEVICE_ID;
-            const ready = typeof id === 'string' && !!id.trim() && !/^(null|undefined)$/i.test(id.trim());
-            deviceReason = ready ? 'Device ID received.' : 'Device ID not received from the native app. Open Foodnati in the updated iOS or Android app.';
-            deviceStatus.classList.toggle('is-ready', ready);
-            deviceStatus.firstElementChild.className = 'fa-solid ' + (ready ? 'fa-check' : 'fa-xmark');
-            deviceStatus.setAttribute('aria-label', deviceReason);
-            deviceStatus.title = deviceReason;
-        }
-        updateDeviceStatus();
-        window.addEventListener('foodnatiDeviceStatus', updateDeviceStatus, {signal:lifecycle.signal});
-        const deviceStatusTimer = setInterval(updateDeviceStatus, 500);
-        lifecycle.signal.addEventListener('abort', () => clearInterval(deviceStatusTimer), {once:true});
-        deviceStatus.addEventListener('click', () => { updateDeviceStatus(); foodnatiTapHaptic(); window.alert(deviceReason); });
-
         const faqClose = faq.querySelector('.fn-faq-close');
         function closeFaq() { foodnatiTapHaptic(); faq.classList.remove('open'); faq.inert = true; faqInfo.focus({preventScroll:true}); }
         faqInfo.addEventListener('click', () => { foodnatiTapHaptic(); faq.inert = false; faq.classList.add('open'); faqClose.focus({preventScroll:true}); });
