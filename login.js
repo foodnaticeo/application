@@ -212,6 +212,18 @@
 
     updateProfile(user);
 
+    // Wallet artwork in the existing profile top bar.
+    const topBar = profilePage.querySelector('.mithai-profile-top');
+    if (topBar && !topBar.querySelector('#foodnatiProfileWallet')) {
+      const wallet = document.createElement('img');
+      wallet.id = 'foodnatiProfileWallet';
+      wallet.src = 'mithai-local://images/wall.webp';
+      wallet.alt = 'Wallet';
+      wallet.draggable = false;
+      wallet.style.cssText = 'display:block;width:40px;height:40px;object-fit:contain;margin-left:auto;flex:0 0 40px;';
+      topBar.appendChild(wallet);
+    }
+
     profilePage.classList.add('is-open');
     profilePage.style.pointerEvents = 'auto';
 
