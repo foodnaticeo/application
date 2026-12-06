@@ -1,11 +1,3 @@
-/* ==========================================
-   MITHAI LOGIN + PROFILE SYSTEM
-   Mobile → Name → OTP → Profile
-   Existing Login → Direct Profile
-   Logout → Clear Session → Home
-
-   Firebase phone authentication
-========================================== */
 
 (() => {
   'use strict';
