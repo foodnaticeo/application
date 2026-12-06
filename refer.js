@@ -231,11 +231,7 @@ foodnatiCreateButton.addEventListener('click', async function () {
         paper.style.height = finalHeight+'px';
         paper.style.transform = target;
         setTimeout(showShareTicket, reduced ? 0 : 1600);
-        const grip = paper.querySelector('.foodnati-grip-hand');
-        if (grip) setTimeout(() => {
-            if (grip.animate) grip.animate([{transform:'translate(0,-50%)',opacity:1},{transform:'translate(120px,-50%) rotate(-25deg)',opacity:0}],{duration:420,easing:'ease-in',fill:'forwards'}).finished.then(()=>grip.remove(),()=>grip.remove());
-            else grip.remove();
-        },1600);
+
     }, reduced ? 0 : 3100);
 
 });
