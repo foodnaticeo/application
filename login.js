@@ -305,7 +305,7 @@
       const screen = document.createElement('div');
       screen.id = 'fnSignupReferral';
       screen.innerHTML = `<style>
-        #fnSignupReferral {position:absolute;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,#157b32 0%,#157b32 25%,#17973e 50%,#20c65a 75%,#157b32 100%);color:white;font-family:'DM Sans',sans-serif;box-sizing:border-box;padding:24px;}
+        #fnSignupReferral {position:fixed;inset:0;z-index:2147483647;visibility:visible!important;display:flex;align-items:center;justify-content:center;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,#157b32 0%,#157b32 25%,#17973e 50%,#20c65a 75%,#157b32 100%);color:white;font-family:'DM Sans',sans-serif;box-sizing:border-box;padding:24px;}
         #fnSignupReferral:before {content:'';position:absolute;top:50%;left:50%;width:160vmax;height:160vmax;z-index:-1;pointer-events:none;background:repeating-conic-gradient(from 0deg,rgba(0,65,20,.12) 0deg 15deg,transparent 15deg 30deg);animation:fnSignupRays 25s linear infinite;}
         @keyframes fnSignupRays {from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
         #fnSignupReferral form {width:100%;max-width:360px;text-align:center;margin:0;max-height:100%;overflow:auto;}
@@ -324,7 +324,7 @@
       screen.querySelector('form').addEventListener('submit', event => { event.preventDefault(); if (!/^[A-Z0-9]{7}$/.test(input.value)) { screen.querySelector('.fn-error').textContent = 'Enter a valid 7-character code.'; return; } finish(input.value); });
       screen.querySelector('.fn-skip').addEventListener('click', () => finish(null));
       document.activeElement?.blur?.();
-      overlay.appendChild(screen);
+      document.body.appendChild(screen);
     });
   }
 
@@ -948,6 +948,7 @@
           if (request !== version) return;
 
           if (!profiles?.length) {
+            localStorage.setItem('foodnati_referral_required_' + auth.currentUser.uid, '1');
 
             const {
               error: insertError
@@ -965,7 +966,7 @@
 
           if (request !== version) return;
 
-          if (!existing && !profiles?.length) {
+          if (!profiles?.length || localStorage.getItem('foodnati_referral_required_' + auth.currentUser.uid) === '1') {
             const referralCode = await askReferralCode();
             if (request !== version) return;
             if (referralCode) {
@@ -986,6 +987,7 @@
             SESSION_KEY,
             JSON.stringify(session)
           );
+          localStorage.removeItem('foodnati_referral_required_' + session.uid);
 
           
 const fromCheckout =
@@ -1156,7 +1158,7 @@ if (!fromCheckout) {
         overscroll-behavior:none;
       }
       html.fn-login-active body {position:relative!important;}
-      html.fn-login-active body > :not(#mithaiLoginOverlay):not(#foodnatiRecaptcha):not(iframe):not([class*="recaptcha"]):not(script):not(style) {visibility:hidden!important;}
+      html.fn-login-active body > :not(#mithaiLoginOverlay):not(#fnSignupReferral):not(#foodnatiRecaptcha):not(iframe):not([class*="recaptcha"]):not(script):not(style) {visibility:hidden!important;}
       html.fn-login-active body::after {content:none!important;}
       html.fn-login-active body #mithaiLoginOverlay.is-open {
         position:absolute!important; inset:auto 0 auto 0!important;
