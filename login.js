@@ -338,13 +338,12 @@
           const platform = window.FOODNATI_DEVICE_PLATFORM;
           if (!device || !['ios','android'].includes(platform)) throw new Error('Device ID or platform missing. Open the Foodnati app.');
           const firebaseToken = await auth.currentUser.getIdToken(true);
-          const {data,error} = await db().functions.invoke('claim-referral',{body:{code,device,platform,firebaseToken}});
-          if (error) {
-            let detail; const response = error.context;
-            try { detail = await response?.clone().json(); } catch (_) { try { detail = {error: await response?.text()}; } catch (_) {} }
-            const reason = detail?.error || detail?.message || error.message || 'Unable to claim referral.';
-            throw new Error((response?.status ? 'HTTP ' + response.status + ': ' : '') + reason);
-          }
+          const client = db();
+          const referralClient = window.supabase.createClient(client.supabaseUrl, client.supabaseKey, {
+            accessToken: async () => firebaseToken
+          });
+          const {data,error} = await referralClient.rpc('foodnati_claim_referral_direct', {p_code:code,p_device:device,p_platform:platform});
+          if (error) throw new Error([error.code,error.message,error.details,error.hint].filter(Boolean).join(': '));
           if (data?.claimed !== true) throw new Error(data?.error || 'Claim not confirmed.');
           message.textContent = '₹' + Number(data.amount) + ' Claimed Successfully!';
           apply.removeAttribute('aria-busy'); apply.textContent = 'Claimed';
