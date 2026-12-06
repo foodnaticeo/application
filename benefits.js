@@ -237,6 +237,7 @@
         }
 
         /* HOME PAGE CHECK */
+        /* INSIDE AND OUTSIDE DELIVERY AREA ALLOWED */
 
         function isHomePage() {
 
@@ -244,7 +245,6 @@
 
             if (
                 !body.classList.contains("mithai-location-confirmed") ||
-                body.classList.contains("mithai-outside-area") ||
                 body.classList.contains("foodnati-restaurant-detail-open")
             ) {
                 return false;
