@@ -211,6 +211,7 @@ shareTicketButton.addEventListener('click',async()=>{
         text=`🎟️ Claim your Foodnati Ticket!\n\nGet ₹50 referral cash when you successfully claim your ticket.\n\nReferral Code: ${code}\n\nDownload Foodnati & claim your reward:\nhttps://foodnati.com/ref/${code}\n\nLowest Prices Guaranteed!`;
         if(window.webkit?.messageHandlers?.foodnatiShareTicket) { label.textContent=''; window.webkit.messageHandlers.foodnatiShareTicket.postMessage(text); }
         else if(platform==='ios') throw new Error('iOS share bridge missing. Update the native app.');
+        else if(window.FoodnatiAndroid?.shareTicket) window.FoodnatiAndroid.shareTicket(text);
         else if(window.FoodnatiAndroid?.shareRestaurant) window.FoodnatiAndroid.shareRestaurant('Foodnati Ticket',text);
         else if(navigator.share) await navigator.share({title:'Foodnati Ticket',text});
         else if(navigator.clipboard) { await navigator.clipboard.writeText(text); label.textContent=''; }
