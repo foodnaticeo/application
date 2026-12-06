@@ -201,10 +201,7 @@
       return;
     }
 
-    if (!profilePage) {
-      profilePage =
-        document.getElementById('mithaiProfilePage');
-    }
+    profilePage = document.getElementById('mithaiProfilePage');
 
     if (!profilePage) {
       console.error('Profile page not found');
@@ -230,10 +227,7 @@
 
   function closeProfile() {
 
-    if (!profilePage) {
-      profilePage =
-        document.getElementById('mithaiProfilePage');
-    }
+    profilePage = document.getElementById('mithaiProfilePage');
 
     profilePage?.classList.remove('is-open');
 
@@ -449,8 +443,11 @@
     ++version;
     resetOtp();
 
-    overlay?.classList.remove('is-open');
+    overlay?.classList.remove('is-open', 'fn-login-keyboard');
     document.documentElement.classList.remove('fn-login-active');
+    overlay?.style.removeProperty('--fn-login-height');
+    overlay?.style.removeProperty('--fn-login-top');
+    overlay?.style.removeProperty('--fn-login-art-height');
 
     overlay?.setAttribute(
       'aria-hidden',
@@ -703,42 +700,17 @@
        PROFILE BACK BUTTON
     ========================================== */
 
-    const profileBack =
-      profilePage.querySelector(
-        '.mithai-profile-back'
-      );
-
-    if (profileBack) {
-
-      profileBack.onclick = event => {
-
-        event.preventDefault();
-
-        closeProfile();
-      };
-    }
-
-    /* ==========================================
-       LOGOUT BUTTON
-    ========================================== */
-
-    const logoutButton =
-      document.getElementById(
-        'mithaiProfileLogoutBtn'
-      ) ||
-      profilePage.querySelector(
-        '.mithai-logout-btn'
-      );
-
-    if (logoutButton) {
-
-      logoutButton.onclick = event => {
-
-        event.preventDefault();
-
-        logout();
-      };
-    }
+    // Delegate profile actions so they survive referral/profile re-rendering.
+    document.addEventListener('click', event => {
+      const target = event.target.closest?.('.mithai-profile-back, #mithaiProfileLogoutBtn, .mithai-logout-btn');
+      const currentProfile = document.getElementById('mithaiProfilePage');
+      if (!target || !currentProfile?.contains(target) || !currentProfile.classList.contains('is-open')) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      profilePage = currentProfile;
+      if (target.matches('#mithaiProfileLogoutBtn, .mithai-logout-btn')) logout();
+      else closeProfile();
+    }, true);
 
     /* ==========================================
        MOBILE INPUT
@@ -1086,6 +1058,7 @@ if (!fromCheckout) {
     document.addEventListener('touchstart', event => {
       edgeSwipe = null;
       if (event.touches.length !== 1) return;
+      profilePage = document.getElementById('mithaiProfilePage') || profilePage;
       const page = swipePage();
       const t = event.touches[0];
       if (!page || !page.contains(event.target)) return;
