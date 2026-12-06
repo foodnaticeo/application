@@ -337,7 +337,7 @@
           const device = window.FOODNATI_DEVICE_ID;
           const platform = window.FOODNATI_DEVICE_PLATFORM;
           if (!device || !['ios','android'].includes(platform)) throw new Error('Device ID or platform missing. Open the Foodnati app.');
-          const firebaseToken = await auth.currentUser.getIdToken();
+          const firebaseToken = await auth.currentUser.getIdToken(true);
           const {data,error} = await db().functions.invoke('claim-referral',{body:{code,device,platform,firebaseToken}});
           if (error) {
             let detail; const response = error.context;
