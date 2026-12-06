@@ -103,7 +103,7 @@ shareRewardText.innerHTML = '<div>Double the happiness</div><div>₹50 each, jus
 shareTicketButton.after(shareRewardText);
 style.textContent += `
 .foodnati-share-reward-text { position:fixed; left:50%; z-index:101; width:94%; text-align:center; color:#fff; font:500 13px/1.5 'DM Sans',sans-serif; pointer-events:none; opacity:0; transform:translate(-50%,8px); transition:opacity .45s ease,transform .45s ease; }
-.foodnati-share-reward-text div:first-child { font-weight:700; }
+.foodnati-share-reward-text div { font-weight:700; }
 .foodnati-share-reward-text.is-visible { opacity:1; transform:translate(-50%,0); }
 .foodnati-share-reward-text[hidden] { display:none; }
 @media(prefers-reduced-motion:reduce) { .foodnati-share-reward-text { transition:none; } }
@@ -200,11 +200,11 @@ foodnatiCreateButton.addEventListener('click', async function () {
     const machine = this.closest('.foodnati-refer-box');
     setTimeout(async () => {
         if (!host.isConnected) return;
-        if (!reduced) {
+        {
             paper.insertAdjacentHTML('beforeend', `<img class="foodnati-grip-hand" src="mithai-local://images/hand.png" alt="" aria-hidden="true" draggable="false">`);
             const hand = paper.querySelector('.foodnati-grip-hand');
             foodnatiTapHaptic();
-            if (hand.animate) await hand.animate([
+            if (!reduced && hand.animate) await hand.animate([
                 {transform:'translate(0,calc(-50% + 100vh)) rotate(-25deg)',opacity:0},
                 {transform:'translate(0,-50%)',opacity:1}
             ], {duration:420,easing:'ease-out',fill:'both'}).finished.catch(()=>{});
@@ -247,11 +247,6 @@ foodnatiCreateButton.addEventListener('click', async function () {
         paper.style.height = finalHeight+'px';
         paper.style.transform = target;
         setTimeout(showShareTicket, reduced ? 0 : 1600);
-        const grip = paper.querySelector('.foodnati-grip-hand');
-        if (grip) setTimeout(() => {
-            if (grip.animate) grip.animate([{transform:'translate(0,-50%)',opacity:1},{transform:'translate(120px,-50%) rotate(-25deg)',opacity:0}],{duration:420,easing:'ease-in',fill:'forwards'}).finished.then(()=>grip.remove(),()=>grip.remove());
-            else grip.remove();
-        },1600);
     }, reduced ? 0 : 3100);
 
 });
