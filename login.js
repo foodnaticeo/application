@@ -199,15 +199,18 @@
     const request = ++walletRequest;
     count.textContent = '…';
     try {
-      const client = db();
-      const token = await auth.currentUser.getIdToken();
-      const response = await fetch(client.supabaseUrl.replace(/\/$/, '') + '/rest/v1/rpc/foodnati_wallet_balance', {
-        method: 'POST',
-        headers: {apikey: client.supabaseKey, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json'},
-        body: '{}', cache: 'no-store'
-      });
-      if (!response.ok) throw new Error('Wallet request failed: ' + response.status);
-      const amount = Number(await response.json());
+      const number = user.mobile_number;
+      const {data, error} = await db()
+        .from('foodnati_referrals')
+        .select('device_1_mobile,device_2_mobile,device_1_money,device_2_money,status')
+        .eq('status', 'claimed')
+        .or(`device_1_mobile.eq.${number},device_2_mobile.eq.${number}`);
+      if (error) throw error;
+      const amount = (data || []).reduce((total, row) => {
+        if (String(row.device_1_mobile) === number) total += Number(row.device_1_money ?? 0);
+        if (String(row.device_2_mobile) === number) total += Number(row.device_2_money ?? 0);
+        return total;
+      }, 0);
       if (!Number.isFinite(amount) || amount < 0) throw new Error('Invalid wallet balance');
       if (request === walletRequest && getUser()?.uid === user.uid) count.textContent = String(amount);
     } catch (error) {
