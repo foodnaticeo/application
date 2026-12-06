@@ -192,6 +192,30 @@
      OPEN PROFILE
   ========================================== */
 
+  let walletRequest = 0;
+  async function refreshWallet(user) {
+    const count = document.getElementById('foodnatiProfileWalletCount');
+    if (!count) return;
+    const request = ++walletRequest;
+    count.textContent = '…';
+    try {
+      const client = db();
+      const token = await auth.currentUser.getIdToken();
+      const response = await fetch(client.supabaseUrl.replace(/\/$/, '') + '/rest/v1/rpc/foodnati_wallet_balance', {
+        method: 'POST',
+        headers: {apikey: client.supabaseKey, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json'},
+        body: '{}', cache: 'no-store'
+      });
+      if (!response.ok) throw new Error('Wallet request failed: ' + response.status);
+      const amount = Number(await response.json());
+      if (!Number.isFinite(amount) || amount < 0) throw new Error('Invalid wallet balance');
+      if (request === walletRequest && getUser()?.uid === user.uid) count.textContent = String(amount);
+    } catch (error) {
+      if (request === walletRequest && getUser()?.uid === user.uid) count.textContent = '—';
+      console.error('Foodnati wallet:', error);
+    }
+  }
+
   function openProfile() {
 
     const user = getUser();
@@ -220,8 +244,16 @@
       wallet.src = 'mithai-local://images/wall.webp';
       wallet.alt = 'Wallet';
       wallet.draggable = false;
-      wallet.style.cssText = 'display:block;width:40px;height:40px;object-fit:contain;margin-left:auto;flex:0 0 40px;';
-      topBar.appendChild(wallet);
+      wallet.style.cssText = 'display:block;width:32px;height:32px;object-fit:contain;margin-left:auto;flex:0 0 32px;';
+      const count = document.createElement('span');
+      count.id = 'foodnatiProfileWalletCount';
+      count.textContent = '0';
+      count.style.cssText = 'font-size:18px;font-weight:700;color:#202020;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;';
+      const group = document.createElement('div');
+      group.style.cssText = 'display:flex;align-items:center;gap:4px;margin-left:auto;flex-shrink:0;';
+      wallet.style.marginLeft = '0';
+      group.append(wallet, count);
+      topBar.appendChild(group);
     }
 
     profilePage.classList.add('is-open');
@@ -232,6 +264,7 @@
     );
 
     profilePage.scrollTop = 0;
+    refreshWallet(user);
   }
 
   /* ==========================================
