@@ -197,7 +197,13 @@
     const count = document.getElementById('foodnatiProfileWalletCount');
     if (!count) return;
     const request = ++walletRequest;
-    count.textContent = '…';
+    if (!document.getElementById('fnWalletSpinnerStyle')) {
+      const style = document.createElement('style');
+      style.id = 'fnWalletSpinnerStyle';
+      style.textContent = '@keyframes fnWalletSpin{to{transform:rotate(360deg)}} .fn-wallet-spinner{display:inline-block;width:14px;height:14px;box-sizing:border-box;border:2px solid #d9f5df;border-top-color:#55b96c;border-radius:50%;vertical-align:middle;animation:fnWalletSpin .7s linear infinite;}';
+      document.head.appendChild(style);
+    }
+    count.innerHTML = '<span class="fn-wallet-spinner" role="status" aria-label="Loading balance"></span>';
     try {
       const number = user.mobile_number;
       const {data, error} = await db()
