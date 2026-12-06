@@ -337,12 +337,9 @@
           const device = window.FOODNATI_DEVICE_ID;
           const platform = window.FOODNATI_DEVICE_PLATFORM;
           if (!device || !['ios','android'].includes(platform)) throw new Error('Device ID or platform missing. Open the Foodnati app.');
-          const firebaseToken = await auth.currentUser.getIdToken(true);
-          const client = db();
-          const referralClient = window.supabase.createClient(client.supabaseUrl, client.supabaseKey, {
-            accessToken: async () => firebaseToken
-          });
-          const {data,error} = await referralClient.rpc('foodnati_claim_referral_direct', {p_code:code,p_device:device,p_platform:platform});
+          const phone = auth.currentUser?.phoneNumber;
+          if (verifiedPhone !== mobile || phone !== '+91' + mobile) throw new Error('Phone verification required.');
+          const {data,error} = await db().rpc('foodnati_claim_referral_basic', {p_code:code,p_mobile:mobile,p_device:device,p_platform:platform});
           if (error) throw new Error([error.code,error.message,error.details,error.hint].filter(Boolean).join(': '));
           if (data?.claimed !== true) throw new Error(data?.error || 'Claim not confirmed.');
           message.textContent = '₹' + Number(data.amount) + ' Claimed Successfully!';
