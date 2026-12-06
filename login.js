@@ -1,4 +1,3 @@
-
 (() => {
   'use strict';
 
@@ -1354,7 +1353,6 @@ if (!fromCheckout) {
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
 })();
-
 /* Android profile spacing only. */
 if (/Android/i.test(navigator.userAgent)) {
   document.documentElement.classList.add("fn-android-profile");
