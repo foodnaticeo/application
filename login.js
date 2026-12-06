@@ -291,63 +291,79 @@
       const screen = document.createElement('div');
       screen.id = 'fnSignupReferral';
       screen.innerHTML = `<style>
-        #fnSignupReferral {position:fixed!important;inset:0!important;width:100%!important;height:100%!important;z-index:2147483647!important;visibility:visible!important;opacity:1!important;display:flex!important;align-items:center;justify-content:center;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,#157b32 0%,#157b32 25%,#17973e 50%,#20c65a 75%,#157b32 100%);color:white;font-family:'DM Sans',sans-serif;box-sizing:border-box;padding:24px;}
-        #fnSignupReferral:before {content:'';position:absolute;top:50%;left:50%;width:160vmax;height:160vmax;z-index:-1;pointer-events:none;background:repeating-conic-gradient(from 0deg,rgba(0,65,20,.12) 0deg 15deg,transparent 15deg 30deg);animation:fnSignupRays 25s linear infinite;}
-        @keyframes fnSignupRays {from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
-        #fnSignupReferral form {width:100%;max-width:360px;text-align:center;margin:0;max-height:100%;overflow:auto;}
-        #fnSignupReferral h2 {font-size:29px;margin:12px 0;color:white;}
-        #fnSignupReferral p {font-size:15px;margin:0 0 24px;color:white;}
-        #fnSignupReferral input {box-sizing:border-box;width:100%;height:56px;border:0;border-radius:14px;background:white;color:#17243b;text-align:center;font-size:22px!important;letter-spacing:4px;text-transform:uppercase;outline:none;}
-        #fnSignupReferral button {width:100%;height:52px;border:0;border-radius:14px;font:700 16px 'DM Sans',sans-serif;margin-top:12px;cursor:pointer;}
-        #fnSignupReferral .fn-apply {background:#ffcf44;color:#173c24;}
-        #fnSignupReferral .fn-dots {display:inline-flex;align-items:center;justify-content:center;gap:5px;}
-        #fnSignupReferral .fn-dots i {width:7px;height:7px;border-radius:50%;background:currentColor;animation:fnReferralDot .9s infinite ease-in-out;}
-        #fnSignupReferral .fn-dots i:nth-child(2){animation-delay:.15s;}
-        #fnSignupReferral .fn-dots i:nth-child(3){animation-delay:.3s;}
-        @keyframes fnReferralDot {0%,80%,100%{opacity:.3;transform:scale(.75)}40%{opacity:1;transform:scale(1)}}
-        #fnSignupReferral .fn-skip {background:transparent;color:white;}
-        #fnSignupReferral .fn-error {min-height:20px;font-size:13px;margin:8px 0 0;}
-        @media(prefers-reduced-motion:reduce){#fnSignupReferral:before{animation:none;transform:translate(-50%,-50%);}}
-      </style><form><div aria-hidden="true" style="font-size:58px">🎟️</div><h2>Have a referral code?</h2><p>Enter your friend's 7-character code.</p><input aria-label="Referral code" maxlength="7" placeholder="Enter code" autocomplete="off" autocapitalize="characters" spellcheck="false"><p class="fn-error" role="status"></p><button class="fn-apply" type="submit">Continue</button><button class="fn-skip" type="button">Skip</button></form>`;
-      const input = screen.querySelector('input');
-      const finish = code => {
-        const uid = auth.currentUser?.uid;
-        if (uid && code) { localStorage.setItem("foodnati_referral_claim_success_v3_" + uid, "1"); localStorage.removeItem("foodnati_referral_required_" + uid); }
-        screen.remove(); resolve(code);
-      };
-      input.addEventListener('input', () => { input.value = input.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,7); screen.querySelector('.fn-error').textContent = ''; });
-      const apply = screen.querySelector('.fn-apply');
-      const skip = screen.querySelector('.fn-skip');
-      const message = screen.querySelector('.fn-error');
-      let busy = false;
-      screen.querySelector('form').addEventListener('submit', async event => {
-        event.preventDefault();
-        if (busy) return;
-        const code = input.value;
-        if (!/^[A-Z0-9]{7}$/.test(code)) { message.textContent = 'Enter a valid 7-character code.'; return; }
-        busy = true; apply.disabled = skip.disabled = input.disabled = true;
-        apply.innerHTML = '<span class="fn-dots" aria-label="Checking referral"><i></i><i></i><i></i></span>'; apply.setAttribute("aria-busy", "true"); message.textContent = '';
-        try {
-          const device = window.FOODNATI_DEVICE_ID;
-          const platform = window.FOODNATI_DEVICE_PLATFORM;
-          if (!device || !['ios','android'].includes(platform)) throw new Error('Device ID or platform missing. Open the Foodnati app.');
-          const phone = auth.currentUser?.phoneNumber;
-          if (verifiedPhone !== mobile || phone !== '+91' + mobile) throw new Error('Phone verification required.');
-          const {data,error} = await db().rpc('foodnati_claim_referral_basic', {p_code:code,p_mobile:mobile,p_device:device,p_platform:platform});
-          if (error) throw new Error([error.code,error.message,error.details,error.hint].filter(Boolean).join(': '));
-          if (data?.claimed !== true) throw new Error(data?.error || 'Claim not confirmed.');
-          message.textContent = '₹' + Number(data.amount) + ' Claimed Successfully!';
-          apply.removeAttribute('aria-busy'); apply.textContent = 'Claimed';
-          setTimeout(() => finish(code), 2200);
-        } catch (error) {
-          message.textContent = error.message || 'Unable to claim referral. Please try again.';
-          apply.removeAttribute('aria-busy'); busy = false; apply.disabled = skip.disabled = input.disabled = false; apply.textContent = 'Continue';
+      #fnSignupReferral {position:fixed!important;inset:0!important;width:100%!important;height:100%!important;z-index:2147483647!important;visibility:visible!important;opacity:1!important;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,#1254b5 0%,#1254b5 25%,#176bd9 50%,#3298ff 75%,#1254b5 100%);font-family:'DM Sans',sans-serif;color:white;}
+      #fnSignupReferral *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+      #fnSignupReferral:before{content:'';position:absolute;top:50%;left:50%;width:160vmax;height:160vmax;z-index:-1;pointer-events:none;background:repeating-conic-gradient(rgba(0,30,100,.14) 0deg 15deg,transparent 15deg 30deg);animation:fnSignupRays 25s linear infinite;}
+      @keyframes fnSignupRays{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+      #fnSignupReferral .fn-content{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);width:420px;max-width:100%;text-align:center;z-index:5;}
+      #fnSignupReferral .fn-art{display:block;width:100%;height:auto;max-height:55vh;object-fit:contain;pointer-events:none;-webkit-mask-image:linear-gradient(#000 65%,rgba(0,0,0,.7) 80%,transparent);mask-image:linear-gradient(#000 65%,rgba(0,0,0,.7) 80%,transparent);}
+      #fnSignupReferral form{width:230px;max-width:85%;margin:8px auto 0;text-align:center;}
+      #fnSignupReferral h2{font-size:16px;font-weight:600;color:white;margin:0 0 10px;}
+      #fnSignupReferral input{display:block;width:100%;height:43px;margin:0;padding:0;border:0;border-radius:9px;background:white;color:#17243b;font:600 17px 'DM Sans',sans-serif;text-align:center!important;text-indent:0;letter-spacing:0;text-transform:uppercase;outline:none;appearance:none;-webkit-appearance:none;}
+      #fnSignupReferral input::placeholder{font:400 12px 'DM Sans',sans-serif;color:#999;text-transform:none;text-align:center;opacity:1;}
+      #fnSignupReferral button{display:flex;align-items:center;justify-content:center;width:100%;height:43px;margin:10px 0 0;padding:0;border:0;border-radius:9px;font:700 15px 'DM Sans',sans-serif;cursor:pointer;}
+      #fnSignupReferral .fn-apply{background:#FFDF50;color:#173c24;opacity:1;}
+      #fnSignupReferral .fn-skip{background:transparent;color:white;font-size:13px;height:30px;}
+      #fnSignupReferral .fn-spin{width:19px;height:19px;border:2px solid #173c2433;border-top-color:#173c24;border-radius:50%;animation:fnReferralSpin .65s linear infinite;}
+      @keyframes fnReferralSpin{to{transform:rotate(360deg)}}
+      #fnSignupReferral .fn-toast{position:absolute;top:max(60px,calc(env(safe-area-inset-top,0px) + 16px));left:50%;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 32px);min-height:34px;padding:8px 13px;border:1px solid white;border-bottom:3px solid #d5d5d5;border-radius:10px;background:linear-gradient(white,#f2f2f2);color:#242424;font-size:11px;font-weight:600;box-shadow:0 4px 0 #0002,0 9px 18px #0003;opacity:0;visibility:hidden;transform:translate(-50%,-25px) scale(.9);transition:opacity .25s,visibility .25s,transform .35s cubic-bezier(.34,1.56,.64,1);pointer-events:none;z-index:10;}
+      #fnSignupReferral .fn-toast.success{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 35px);transform:translate(-50%,25px) scale(.9);}
+      #fnSignupReferral .fn-toast.show{opacity:1;visibility:visible;transform:translate(-50%,0) scale(1);}
+      #fnSignupReferral .fn-icon{display:grid;place-items:center;width:18px;height:18px;flex:none;border-radius:50%;background:linear-gradient(#ff7777,#df2020);color:white;box-shadow:0 2px 0 #a91a1a;font-size:12px;}
+      #fnSignupReferral .success .fn-icon{background:linear-gradient(#45dc79,#07943b);box-shadow:0 2px 0 #086c2d;}
+      #fnSignupReferral .fn-rupee{font-family:Arial,sans-serif;}
+      #fnSignupReferral .fn-celebration{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;}
+      #fnSignupReferral .fn-particle{position:absolute;left:var(--sx);top:var(--sy);width:var(--w);height:var(--h);background:var(--c);border-radius:2px;opacity:0;animation:fnReferralBlast var(--duration) linear var(--delay) both;}
+      #fnSignupReferral .fn-ribbon{width:12px;height:40px;background:none;border:3px solid var(--c);border-right-color:transparent;border-bottom-color:transparent;border-radius:50%;}
+      #fnSignupReferral .fn-balloon{width:var(--size);height:calc(var(--size) * 1.22);border-radius:50%;background:radial-gradient(circle at 30% 25%,#fffe,var(--c) 35%,var(--c) 65%,#0004);}
+      #fnSignupReferral .fn-balloon:after{content:'';position:absolute;top:100%;left:50%;height:34px;width:7px;border-left:1px solid white;border-radius:50%;}
+      @keyframes fnReferralBlast{0%{opacity:0;transform:translate3d(0,0,0) scale(.3)}5%{opacity:1}30%{opacity:1;transform:translate3d(var(--x),var(--y),0) rotate(var(--r));animation-timing-function:ease-in}75%{opacity:1}100%{opacity:0;transform:translate3d(var(--ex),var(--ey),0) rotate(var(--er)) scale(.7)}}
+      @media(prefers-reduced-motion:reduce){#fnSignupReferral:before{animation:none;transform:translate(-50%,-50%)}#fnSignupReferral .fn-celebration{display:none}#fnSignupReferral .fn-toast{transition:none}}
+      </style><div class="fn-celebration" aria-hidden="true"></div><div class="fn-content"><img class="fn-art" src="skk.webp" alt=""><form><h2>Referral Code</h2><input aria-label="Referral code" maxlength="7" placeholder="Enter referral code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="fn-apply" type="submit">Claim</button><button class="fn-skip" type="button">Skip</button></form></div><div class="fn-toast" role="status" aria-live="polite"><span class="fn-icon">!</span><span class="fn-message"></span></div>`;
+      const input=screen.querySelector('input'), apply=screen.querySelector('.fn-apply'), skip=screen.querySelector('.fn-skip'), toast=screen.querySelector('.fn-toast'), message=screen.querySelector('.fn-message'), layer=screen.querySelector('.fn-celebration');
+      let busy=false, toastTimer, blastTimer, finishTimer;
+      function showToast(text, success=false){
+        clearTimeout(toastTimer); message.textContent='';
+        text.split('₹').forEach((part,i)=>{if(i){const span=document.createElement('span');span.className='fn-rupee';span.textContent='₹';message.appendChild(span);}message.appendChild(document.createTextNode(part));});
+        toast.querySelector('.fn-icon').textContent=success?'✓':'!';toast.classList.toggle('success',success);toast.classList.add('show');toastTimer=setTimeout(()=>toast.classList.remove('show'),3000);
+      }
+      function blast(){
+        if(window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden)return;
+        const w=layer.clientWidth,h=layer.clientHeight,r=screen.querySelector('.fn-art').getBoundingClientRect(), l=layer.getBoundingClientRect();
+        const cx=r.left-l.left+r.width/2,cy=r.top-l.top+r.height*.65;
+        const origins=[[-8,h*.72,1,true],[w+8,h*.72,-1,true],[cx-r.width*.12,cy,-1,false],[cx+r.width*.12,cy,1,false]];
+        const colors=['#FFDF50','#FF527D','#FFFFFF','#FF922B','#8BEAFF','#B89AFF','#8AFF9C'];
+        const rand=(a,b)=>a+Math.random()*(b-a);const frag=document.createDocumentFragment();
+        origins.forEach(([sx,sy,dir,edge])=>{for(let i=0;i<14;i++){
+          const p=document.createElement('span'),balloon=i>=12;p.className='fn-particle'+(balloon?' fn-balloon':i>=9?' fn-ribbon':'');
+          const x=rand(w*.12,w*(edge?.70:.46))*dir,y=rand(-h*.18,h*.10)-sy;
+          const vars={sx:sx+'px',sy:sy+'px',x:x+'px',y:y+'px',ex:x*rand(.9,1.2)+'px',ey:(balloon?-sy-150:h*rand(.55,.95)-sy)+'px',r:rand(-360,360)+'deg',er:rand(-720,720)+'deg',c:colors[Math.floor(rand(0,colors.length))],w:rand(4,8)+'px',h:rand(7,15)+'px',size:rand(22,38)+'px',delay:rand(0,.25)+'s',duration:rand(3,3.7)+'s'};
+          Object.entries(vars).forEach(([k,v])=>p.style.setProperty('--'+k,v));frag.appendChild(p);p.addEventListener('animationend',()=>p.remove(),{once:true});
+        }});layer.appendChild(frag);
+      }
+      const finish=code=>{clearTimeout(toastTimer);clearTimeout(blastTimer);clearTimeout(finishTimer);document.removeEventListener('visibilitychange',onHidden);const uid=auth.currentUser?.uid;if(uid&&code){localStorage.setItem('foodnati_referral_claim_success_v3_'+uid,'1');localStorage.removeItem('foodnati_referral_required_'+uid);}screen.remove();resolve(code);};
+      function onHidden(){if(document.hidden){clearTimeout(blastTimer);layer.replaceChildren();}}
+      document.addEventListener('visibilitychange',onHidden);
+      input.addEventListener('input',()=>{input.value=input.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,7);});
+      screen.querySelector('form').addEventListener('submit',async event=>{
+        event.preventDefault();if(busy)return;const code=input.value;input.blur();
+        if(!/^[A-Z0-9]{7}$/.test(code)){showToast(code?'Enter a valid 7-character code.':'Please enter your referral code.');return;}
+        busy=true;apply.disabled=skip.disabled=input.disabled=true;apply.innerHTML='<span class="fn-spin" aria-hidden="true"></span>';apply.setAttribute('aria-busy','true');
+        try{
+          const device=window.FOODNATI_DEVICE_ID,platform=window.FOODNATI_DEVICE_PLATFORM;
+          if(!device||!['ios','android'].includes(platform))throw new Error('Device unavailable');
+          if(verifiedPhone!==mobile||auth.currentUser?.phoneNumber!=='+91'+mobile)throw new Error('Phone verification required');
+          const {data,error}=await db().rpc('foodnati_claim_referral_basic',{p_code:code,p_mobile:mobile,p_device:device,p_platform:platform});
+          if(error)throw error;if(data?.claimed!==true)throw new Error(data?.error||'Claim not confirmed');
+          apply.removeAttribute('aria-busy');apply.textContent='Claimed';showToast('₹'+Number(data.amount)+' offer claimed successfully!',true);
+          blast();blastTimer=setTimeout(blast,1400);finishTimer=setTimeout(()=>finish(code),5500);
+        }catch(error){
+          const reason=String(error?.message||'').toLowerCase();
+          showToast(/already.*claim|already.*refer|already.*redeem/.test(reason)?'You have already claimed this offer.':/already.*used|coupon.*used/.test(reason)?'Coupon already used.':/invalid.*(code|coupon|referral)|(code|coupon|referral).*(invalid|not found)|^invalid$/.test(reason)?'Invalid coupon code.':'Something went wrong. Please try again.');
+          apply.removeAttribute('aria-busy');busy=false;apply.disabled=skip.disabled=input.disabled=false;apply.textContent='Claim';
         }
       });
-      skip.addEventListener('click', () => { if (!busy) finish(null); });
-      document.activeElement?.blur?.();
-      document.body.appendChild(screen);
-
+      skip.addEventListener('click',()=>{if(!busy)finish(null);});document.activeElement?.blur?.();document.body.appendChild(screen);
     });
   }
 
