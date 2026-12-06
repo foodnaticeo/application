@@ -213,6 +213,7 @@
     updateProfile(user);
 
     profilePage.classList.add('is-open');
+    profilePage.style.pointerEvents = 'auto';
 
     document.body.classList.add(
       'mithai-profile-open'
@@ -467,6 +468,8 @@
     closeProfile();
 
     if (overlay.parentElement !== document.body) document.body.appendChild(overlay);
+    overlay.style.removeProperty('display');
+    overlay.style.removeProperty('pointer-events');
     overlay.classList.add('is-open');
 
     overlay.setAttribute(
@@ -510,6 +513,8 @@
     resetOtp();
 
     overlay?.classList.remove('is-open', 'fn-login-keyboard');
+    if (overlay) { overlay.style.setProperty('display', 'none', 'important'); overlay.style.pointerEvents = 'none'; }
+    document.documentElement.classList.remove('fn-referral-active');
     document.documentElement.classList.remove('fn-login-active');
     overlay?.style.removeProperty('--fn-login-height');
     overlay?.style.removeProperty('--fn-login-top');
@@ -1099,7 +1104,7 @@ if (!fromCheckout) {
 
         } finally {
 
-          if (request === version) {
+          if (request === version || !overlay.classList.contains('is-open')) {
 
             verifying = false;
 
