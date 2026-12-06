@@ -292,6 +292,11 @@
       screen.id = 'fnSignupReferral';
       screen.innerHTML = `<style>
       #fnSignupReferral {position:fixed!important;inset:0!important;width:100%!important;height:100%!important;z-index:2147483647!important;visibility:visible!important;opacity:1!important;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,#1254b5 0%,#1254b5 25%,#176bd9 50%,#3298ff 75%,#1254b5 100%);font-family:'DM Sans',sans-serif;color:white;}
+      html.fn-referral-active,html.fn-referral-active body{overflow:hidden!important;overscroll-behavior:none!important;}
+      #fnSignupReferral{position:absolute!important;inset:auto 0 auto 0!important;top:var(--fn-ref-top,0px)!important;height:var(--fn-ref-height,100vh)!important;overscroll-behavior:none;}
+      #fnSignupReferral.fn-keyboard .fn-content{top:50%;}
+      #fnSignupReferral.fn-keyboard .fn-art{max-height:clamp(0px,calc(var(--fn-ref-height,100vh) - 210px),55vh);}
+      #fnSignupReferral.fn-keyboard .fn-skip{margin-top:4px;}
       #fnSignupReferral *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
       #fnSignupReferral:before{content:'';position:absolute;top:50%;left:50%;width:160vmax;height:160vmax;z-index:-1;pointer-events:none;background:repeating-conic-gradient(rgba(0,30,100,.14) 0deg 15deg,transparent 15deg 30deg);animation:fnSignupRays 25s linear infinite;}
       @keyframes fnSignupRays{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
@@ -322,6 +327,44 @@
       </style><div class="fn-celebration" aria-hidden="true"></div><div class="fn-content"><img class="fn-art" src="mithai-local://images/skk.webp" alt=""><form><h2>Referral Code</h2><input aria-label="Referral code" maxlength="7" placeholder="Enter referral code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="fn-apply" type="submit">Claim</button><button class="fn-skip" type="button">Skip</button></form></div><div class="fn-toast" role="status" aria-live="polite"><span class="fn-icon">!</span><span class="fn-message"></span></div>`;
       const input=screen.querySelector('input'), apply=screen.querySelector('.fn-apply'), skip=screen.querySelector('.fn-skip'), toast=screen.querySelector('.fn-toast'), message=screen.querySelector('.fn-message'), layer=screen.querySelector('.fn-celebration');
       let busy=false, toastTimer, blastTimer, finishTimer;
+      // Same visual viewport approach as the mobile-number login screen.
+      const root=document.documentElement, vv=window.visualViewport;
+      let viewportFrame=0, normalHeight=0;
+      function updateViewport(){
+        cancelAnimationFrame(viewportFrame);
+        viewportFrame=requestAnimationFrame(()=>{
+          if(!screen.isConnected)return;
+          const height=vv?.height||window.innerHeight;
+          normalHeight=Math.max(normalHeight,height);
+          const keyboard=normalHeight-height>80 || (document.activeElement===input && window.innerHeight-height>80);
+          const parentTop=document.body.getBoundingClientRect().top+window.scrollY;
+          screen.style.setProperty('--fn-ref-height',height+'px');
+          screen.style.setProperty('--fn-ref-top',((vv?.pageTop??window.scrollY)-parentTop)+'px');
+          screen.classList.toggle('fn-keyboard',keyboard);
+          if(screen.scrollTop)screen.scrollTop=0;
+        });
+      }
+      function resetViewport(){normalHeight=0;updateViewport();}
+      function stopTouchScroll(event){if(event.cancelable)event.preventDefault();}
+      function installViewport(){
+        root.classList.add('fn-referral-active');
+        normalHeight=Math.max(window.innerHeight,vv?.height||0,parseFloat(overlay?.style.getPropertyValue('--fn-login-art-height'))||0);
+        vv?.addEventListener('resize',updateViewport);vv?.addEventListener('scroll',updateViewport);
+        window.addEventListener('resize',updateViewport);window.addEventListener('scroll',updateViewport,{passive:true});
+        window.addEventListener('orientationchange',resetViewport);
+        screen.addEventListener('focusin',updateViewport);screen.addEventListener('focusout',updateViewport);
+        screen.addEventListener('touchmove',stopTouchScroll,{passive:false});
+        updateViewport();
+      }
+      function removeViewport(){
+        cancelAnimationFrame(viewportFrame);
+        vv?.removeEventListener('resize',updateViewport);vv?.removeEventListener('scroll',updateViewport);
+        window.removeEventListener('resize',updateViewport);window.removeEventListener('scroll',updateViewport);
+        window.removeEventListener('orientationchange',resetViewport);
+        screen.removeEventListener('focusin',updateViewport);screen.removeEventListener('focusout',updateViewport);
+        screen.removeEventListener('touchmove',stopTouchScroll);
+        root.classList.remove('fn-referral-active');
+      }
       function showToast(text, success=false){
         clearTimeout(toastTimer); message.textContent='';
         text.split('₹').forEach((part,i)=>{if(i){const span=document.createElement('span');span.className='fn-rupee';span.textContent='₹';message.appendChild(span);}message.appendChild(document.createTextNode(part));});
@@ -341,12 +384,12 @@
           Object.entries(vars).forEach(([k,v])=>p.style.setProperty('--'+k,v));frag.appendChild(p);p.addEventListener('animationend',()=>p.remove(),{once:true});
         }});layer.appendChild(frag);
       }
-      const finish=code=>{clearTimeout(toastTimer);clearTimeout(blastTimer);clearTimeout(finishTimer);document.removeEventListener('visibilitychange',onHidden);const uid=auth.currentUser?.uid;if(uid&&code){localStorage.setItem('foodnati_referral_claim_success_v3_'+uid,'1');localStorage.removeItem('foodnati_referral_required_'+uid);}screen.remove();resolve(code);};
+      const finish=code=>{clearTimeout(toastTimer);clearTimeout(blastTimer);clearTimeout(finishTimer);document.removeEventListener('visibilitychange',onHidden);const uid=auth.currentUser?.uid;if(uid&&code){localStorage.setItem('foodnati_referral_claim_success_v3_'+uid,'1');localStorage.removeItem('foodnati_referral_required_'+uid);}input.blur();removeViewport();screen.remove();resolve(code);};
       function onHidden(){if(document.hidden){clearTimeout(blastTimer);layer.replaceChildren();}}
       document.addEventListener('visibilitychange',onHidden);
       input.addEventListener('input',()=>{input.value=input.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,7);});
       screen.querySelector('form').addEventListener('submit',async event=>{
-        event.preventDefault();if(busy)return;const code=input.value;input.blur();
+        event.preventDefault();if(busy)return;const code=input.value;input.blur();document.activeElement?.blur?.();updateViewport();
         if(!/^[A-Z0-9]{7}$/.test(code)){showToast(code?'Enter a valid 7-character code.':'Please enter your referral code.');return;}
         busy=true;apply.disabled=skip.disabled=input.disabled=true;apply.innerHTML='<span class="fn-spin" aria-hidden="true"></span>';apply.setAttribute('aria-busy','true');
         try{
@@ -363,7 +406,7 @@
           apply.removeAttribute('aria-busy');busy=false;apply.disabled=skip.disabled=input.disabled=false;apply.textContent='Claim';
         }
       });
-      skip.addEventListener('click',()=>{if(!busy)finish(null);});document.activeElement?.blur?.();document.body.appendChild(screen);
+      skip.addEventListener('click',()=>{if(!busy)finish(null);});document.activeElement?.blur?.();document.body.appendChild(screen);installViewport();
     });
   }
 
