@@ -217,11 +217,11 @@ foodnatiCreateButton.addEventListener('click', async function () {
         const centerY = Math.max(safeTop + finalHeight * scale / 2,
             Math.min(window.innerHeight / 2, safeBottom - finalHeight * scale / 2));
         const dy = centerY - rect.top - finalHeight/2;
-        const target = `translate(${dx}px, ${dy}px) scale(${scale}) rotate(6deg)`;
+        const target = `translate(${dx}px, ${dy}px) scale(${scale}) rotate(-6deg)`;
         if (!reduced && paper.animate) {
             const start = `translateY(${(originalHeight-finalHeight)/2}px) scaleY(${originalHeight/finalHeight})`;
             const below = (originalHeight-finalHeight)/2 + 18;
-            const bottom = `translate(${dx}px, ${below}px) scale(.94) rotate(6deg)`;
+            const bottom = `translate(${dx}px, ${below}px) scale(.94) rotate(-6deg)`;
             paper.animate([
                 {transform:start, offset:0, easing:'cubic-bezier(.4,0,.7,1)'},
                 {transform:bottom, offset:.38, easing:'cubic-bezier(.16,1,.3,1)'},
