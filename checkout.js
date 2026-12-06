@@ -59,7 +59,7 @@ function initFoodnatiCheckout(){
   // Referral points preview only; no wallet redemption or payment integration.
   const cookingRow = document.getElementById('foodnatiCooking')?.closest('.foodnati-option-row');
   if (cookingRow && !document.getElementById('fcReferralPointsRow')) {
-    cookingRow.insertAdjacentHTML('beforebegin', `<label id="fcReferralPointsRow" class="foodnati-option-row" hidden style="display:none"><input type="checkbox" id="fcReferralPointsCheck"><span class="foodnati-option-check" aria-hidden="true"></span><span>Use 50 Referral Points</span></label>`);
+    cookingRow.insertAdjacentHTML('beforebegin', `<label id="fcReferralPointsRow" class="foodnati-option-row" hidden style="display:none"><input type="checkbox" id="fcReferralPointsCheck"><span class="foodnati-option-check" aria-hidden="true"></span><span id="fcReferralPointsText"></span></label>`);
   }
   const referralCheck = document.getElementById('fcReferralPointsCheck');
   const referralRow = document.getElementById('fcReferralPointsRow');
@@ -67,6 +67,32 @@ function initFoodnatiCheckout(){
   if (deliveryRow && !document.getElementById('fcReferralBillRow')) {
     deliveryRow.insertAdjacentHTML('afterend', `<div id="fcReferralBillRow" class="foodnati-bill-row" hidden style="display:none;color:#16803d"><span>Coupon Applied</span><span id="fcReferralBillAmount"></span></div>`);
   }
+  let referralBalance = 0, referralLoading = false, referralUid = null, referralVersion = 0;
+  const referralText = document.getElementById('fcReferralPointsText');
+  const referralStyle = document.createElement('style');
+  referralStyle.textContent = `#fcReferralPointsRow{margin:0 0 12px;padding:12px;border:1px solid #eee;border-radius:10px;background:#fff;align-items:center;gap:10px} #fcReferralPointsRow[hidden]{display:none!important} #fcReferralPointsText.fc-loading{display:inline-block;width:130px;height:13px;border-radius:4px;background:linear-gradient(90deg,#eee,#fafafa,#eee);background-size:200% 100%;animation:foodnatiCheckoutShimmer 1.3s infinite} @media(prefers-reduced-motion:reduce){#fcReferralPointsText.fc-loading{animation:none}}`;
+  document.head.appendChild(referralStyle);
+  function referralUser(){return window.mithaiGetLoggedInUser?.() || null;}
+  async function loadReferralPoints(){
+    const user = referralUser(), request = ++referralVersion;
+    referralUid = user?.uid || null;
+    referralBalance = 0;
+    referralLoading = !!user;
+    if(referralCheck) referralCheck.checked = false;
+    if(screen.classList.contains('is-open')) updateRealBill();
+    if(!user) return;
+    try {
+      const number = String(user.mobile_number || '');
+      if(!/^[6-9]\d{9}$/.test(number)) throw new Error('Invalid mobile');
+      const client = window.mithaiSupabase || window.supabaseClient;
+      const {data,error} = await client.from('foodnati_referrals').select('device_1_mobile,device_2_mobile,device_1_money,device_2_money,status').eq('status','claimed').or(`device_1_mobile.eq.${number},device_2_mobile.eq.${number}`);
+      if(error) throw error;
+      const amount = (data || []).reduce((sum,row)=>sum+(String(row.device_1_mobile)===number?Number(row.device_1_money??0):0)+(String(row.device_2_mobile)===number?Number(row.device_2_money??0):0),0);
+      if(request===referralVersion && referralUser()?.uid===user.uid) referralBalance=Number.isFinite(amount)&&amount>0?amount:0;
+    } catch(error){console.error('Checkout referral points:',error);}
+    finally {if(request===referralVersion){referralLoading=false;if(screen.classList.contains('is-open')) updateRealBill();}}
+  }
+  for(const event of ['mithaiDemoLoginSuccess','mithaiDemoLogout']) window.addEventListener(event,loadReferralPoints);
   referralCheck?.addEventListener('change', updateRealBill);
 
   // Notification reminder directly below the bill card.
@@ -244,7 +270,7 @@ function initFoodnatiCheckout(){
 
     list.setAttribute("aria-busy", "true");
     showBillLoading();
-    if (referralRow) { referralRow.hidden = true; referralRow.style.setProperty("display", "none", "important"); }
+    if (referralRow && !referralLoading) { referralRow.hidden = true; referralRow.style.setProperty("display", "none", "important"); }
     const referralBill = document.getElementById("fcReferralBillRow");
     if (referralBill) { referralBill.hidden = true; referralBill.style.setProperty("display", "none", "important"); }
 
@@ -816,10 +842,13 @@ if (delta < 0 && next === 0) {
       window.dispatchEvent(new Event('foodnati:coupon-cleared'));
     }
     const couponDiscount = coupon ? Math.min(subtotal, Number(coupon.discount) || 0) : 0;
-    const referralEligible = complete && subtotal >= 50;
-    if (referralRow) { referralRow.hidden = !referralEligible; referralRow.style.setProperty('display', referralEligible ? 'flex' : 'none', 'important'); }
-    if (!referralEligible && referralCheck) referralCheck.checked = false;
-    const referralDiscount = referralEligible && referralCheck?.checked ? 50 : 0;
+    const referralLoggedIn = !!referralUser() && referralUser().uid === referralUid;
+    const referralEligible = referralLoggedIn && !referralLoading && complete && referralBalance > 0 && subtotal >= referralBalance;
+    const referralVisible = referralEligible || (referralLoggedIn && referralLoading);
+    if (referralRow) { referralRow.hidden = !referralVisible; referralRow.style.setProperty('display', referralVisible ? 'flex' : 'none', 'important'); }
+    if (referralText) { referralText.classList.toggle('fc-loading', referralLoading); referralText.textContent = referralLoading ? '' : `Use ${referralBalance} Referral Points`; }
+    if (referralCheck) { referralCheck.disabled = !referralEligible; if(!referralEligible) referralCheck.checked = false; }
+    const referralDiscount = referralEligible && referralCheck?.checked ? referralBalance : 0;
     const referralBillRow = document.getElementById('fcReferralBillRow');
     if (referralBillRow) { referralBillRow.hidden = !referralDiscount; referralBillRow.style.setProperty('display', referralDiscount ? 'flex' : 'none', 'important'); }
     billText('fcReferralBillAmount', referralDiscount ? '-' + formatPrice(referralDiscount) : '');
@@ -989,6 +1018,7 @@ if (delta < 0 && next === 0) {
     screen.classList.add("is-open");
     document.documentElement.classList.add("fn-checkout-active");
 
+    loadReferralPoints();
     refreshCheckout(true);
   }
 
@@ -999,6 +1029,8 @@ if (delta < 0 && next === 0) {
   window.closeFoodnatiCheckout = function () {
     if (!screen.classList.contains("is-open")) return;
     ++loadVersion;
+    ++referralVersion;
+    referralLoading = false;
     if (screen.contains(document.activeElement)) document.activeElement.blur();
     screen.classList.remove("is-open");
     document.documentElement.classList.remove("fn-checkout-active");
