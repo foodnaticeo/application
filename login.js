@@ -314,12 +314,21 @@
         #fnSignupReferral input {box-sizing:border-box;width:100%;height:56px;border:0;border-radius:14px;background:white;color:#17243b;text-align:center;font-size:22px!important;letter-spacing:4px;text-transform:uppercase;outline:none;}
         #fnSignupReferral button {width:100%;height:52px;border:0;border-radius:14px;font:700 16px 'DM Sans',sans-serif;margin-top:12px;cursor:pointer;}
         #fnSignupReferral .fn-apply {background:#ffcf44;color:#173c24;}
+        #fnSignupReferral .fn-dots {display:inline-flex;align-items:center;justify-content:center;gap:5px;}
+        #fnSignupReferral .fn-dots i {width:7px;height:7px;border-radius:50%;background:currentColor;animation:fnReferralDot .9s infinite ease-in-out;}
+        #fnSignupReferral .fn-dots i:nth-child(2){animation-delay:.15s;}
+        #fnSignupReferral .fn-dots i:nth-child(3){animation-delay:.3s;}
+        @keyframes fnReferralDot {0%,80%,100%{opacity:.3;transform:scale(.75)}40%{opacity:1;transform:scale(1)}}
         #fnSignupReferral .fn-skip {background:transparent;color:white;}
         #fnSignupReferral .fn-error {min-height:20px;font-size:13px;margin:8px 0 0;}
         @media(prefers-reduced-motion:reduce){#fnSignupReferral:before{animation:none;transform:translate(-50%,-50%);}}
       </style><form><div aria-hidden="true" style="font-size:58px">🎟️</div><h2>Have a referral code?</h2><p>Enter your friend's 7-character code.</p><input aria-label="Referral code" maxlength="7" placeholder="Enter code" autocomplete="off" autocapitalize="characters" spellcheck="false"><p class="fn-error" role="status"></p><button class="fn-apply" type="submit">Continue</button><button class="fn-skip" type="button">Skip</button></form>`;
       const input = screen.querySelector('input');
-      const finish = code => { screen.remove(); resolve(code); };
+      const finish = code => {
+        const uid = auth.currentUser?.uid;
+        if (uid) { localStorage.setItem("foodnati_referral_claim_v1_completed_" + uid, "1"); localStorage.removeItem("foodnati_referral_required_" + uid); }
+        screen.remove(); resolve(code);
+      };
       input.addEventListener('input', () => { input.value = input.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,7); screen.querySelector('.fn-error').textContent = ''; });
       const apply = screen.querySelector('.fn-apply');
       const skip = screen.querySelector('.fn-skip');
@@ -331,7 +340,7 @@
         const code = input.value;
         if (!/^[A-Z0-9]{7}$/.test(code)) { message.textContent = 'Enter a valid 7-character code.'; return; }
         busy = true; apply.disabled = skip.disabled = input.disabled = true;
-        apply.textContent = 'Checking…'; message.textContent = '';
+        apply.innerHTML = '<span class="fn-dots" aria-label="Checking referral"><i></i><i></i><i></i></span>'; apply.setAttribute("aria-busy", "true"); message.textContent = '';
         try {
           const device = window.FOODNATI_DEVICE_ID;
           const platform = window.FOODNATI_DEVICE_PLATFORM;
@@ -339,16 +348,18 @@
           const firebaseToken = await auth.currentUser.getIdToken();
           const {data,error} = await db().functions.invoke('claim-referral',{body:{code,device,platform,firebaseToken}});
           if (error) {
-            let detail; try { detail = await error.context?.json(); } catch (_) {}
-            throw new Error(detail?.error || error.message || 'Unable to claim referral.');
+            let detail; const response = error.context;
+            try { detail = await response?.clone().json(); } catch (_) { try { detail = {error: await response?.text()}; } catch (_) {} }
+            const reason = detail?.error || detail?.message || error.message || 'Unable to claim referral.';
+            throw new Error((response?.status ? 'HTTP ' + response.status + ': ' : '') + reason);
           }
           if (data?.claimed !== true) throw new Error(data?.error || 'Claim not confirmed.');
           message.textContent = '₹' + Number(data.amount) + ' Claimed Successfully!';
-          apply.textContent = 'Claimed ✓';
+          apply.removeAttribute('aria-busy'); apply.textContent = 'Claimed';
           setTimeout(() => finish(code), 2200);
         } catch (error) {
           message.textContent = error.message || 'Unable to claim referral. Please try again.';
-          busy = false; apply.disabled = skip.disabled = input.disabled = false; apply.textContent = 'Continue';
+          apply.removeAttribute('aria-busy'); busy = false; apply.disabled = skip.disabled = input.disabled = false; apply.textContent = 'Continue';
         }
       });
       skip.addEventListener('click', () => { if (!busy) finish(null); });
@@ -998,7 +1009,7 @@
 
           const referralUid = auth.currentUser.uid;
           const referralDoneKey = "foodnati_referral_claim_v1_completed_" + referralUid;
-          if (localStorage.getItem(referralDoneKey) !== "1") {
+          if (localStorage.getItem(referralDoneKey) !== "1" && (!profiles?.length || localStorage.getItem("foodnati_referral_required_" + referralUid) === "1")) {
             if (verifier) { try { verifier.clear(); } catch (_) {} verifier = null; }
             document.getElementById("foodnatiRecaptcha")?.remove();
             const referralCode = await askReferralCode();
