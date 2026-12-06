@@ -334,7 +334,6 @@ foodnatiCreateButton.addEventListener('click', async function () {
     }, reduced ? 0 : 3100);
 
 });
-
     }
     document.addEventListener('click', function(event) {
         if (!(event.target instanceof Element) || !event.target.closest('#mithaiReferBox')) return;
