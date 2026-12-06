@@ -321,8 +321,37 @@
       const input = screen.querySelector('input');
       const finish = code => { screen.remove(); resolve(code); };
       input.addEventListener('input', () => { input.value = input.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,7); screen.querySelector('.fn-error').textContent = ''; });
-      screen.querySelector('form').addEventListener('submit', event => { event.preventDefault(); if (!/^[A-Z0-9]{7}$/.test(input.value)) { screen.querySelector('.fn-error').textContent = 'Enter a valid 7-character code.'; return; } finish(input.value); });
-      screen.querySelector('.fn-skip').addEventListener('click', () => finish(null));
+      const apply = screen.querySelector('.fn-apply');
+      const skip = screen.querySelector('.fn-skip');
+      const message = screen.querySelector('.fn-error');
+      let busy = false;
+      screen.querySelector('form').addEventListener('submit', async event => {
+        event.preventDefault();
+        if (busy) return;
+        const code = input.value;
+        if (!/^[A-Z0-9]{7}$/.test(code)) { message.textContent = 'Enter a valid 7-character code.'; return; }
+        busy = true; apply.disabled = skip.disabled = input.disabled = true;
+        apply.textContent = 'Checking…'; message.textContent = '';
+        try {
+          const device = window.FOODNATI_DEVICE_ID;
+          const platform = window.FOODNATI_DEVICE_PLATFORM;
+          if (!device || !['ios','android'].includes(platform)) throw new Error('Device ID or platform missing. Open the Foodnati app.');
+          const firebaseToken = await auth.currentUser.getIdToken();
+          const {data,error} = await db().functions.invoke('claim-referral',{body:{code,device,platform,firebaseToken}});
+          if (error) {
+            let detail; try { detail = await error.context?.json(); } catch (_) {}
+            throw new Error(detail?.error || error.message || 'Unable to claim referral.');
+          }
+          if (data?.claimed !== true) throw new Error(data?.error || 'Claim not confirmed.');
+          message.textContent = '₹' + Number(data.amount) + ' Claimed Successfully!';
+          apply.textContent = 'Claimed ✓';
+          setTimeout(() => finish(code), 2200);
+        } catch (error) {
+          message.textContent = error.message || 'Unable to claim referral. Please try again.';
+          busy = false; apply.disabled = skip.disabled = input.disabled = false; apply.textContent = 'Continue';
+        }
+      });
+      skip.addEventListener('click', () => { if (!busy) finish(null); });
       document.activeElement?.blur?.();
       document.body.appendChild(screen);
 
@@ -968,15 +997,14 @@
           if (request !== version) return;
 
           const referralUid = auth.currentUser.uid;
-          const referralDoneKey = "foodnati_referral_completed_" + referralUid;
+          const referralDoneKey = "foodnati_referral_claim_v1_completed_" + referralUid;
           if (localStorage.getItem(referralDoneKey) !== "1") {
             if (verifier) { try { verifier.clear(); } catch (_) {} verifier = null; }
             document.getElementById("foodnatiRecaptcha")?.remove();
             const referralCode = await askReferralCode();
             if (request !== version) return;
             if (referralCode) {
-              // Pending input only; no reward or claim is authorized here.
-              try { localStorage.setItem('foodnati_pending_referral_' + auth.currentUser.uid, referralCode); } catch (_) {}
+              localStorage.removeItem('foodnati_pending_referral_' + auth.currentUser.uid);
             }
           }
 
