@@ -56,6 +56,19 @@ function initFoodnatiCheckout(){
 
 
 
+  // Referral points preview only; no wallet redemption or payment integration.
+  const cookingRow = document.getElementById('foodnatiCooking')?.closest('.foodnati-option-row');
+  if (cookingRow && !document.getElementById('fcReferralPointsRow')) {
+    cookingRow.insertAdjacentHTML('beforebegin', `<label id="fcReferralPointsRow" class="foodnati-option-row" hidden style="display:none"><input type="checkbox" id="fcReferralPointsCheck"><span class="foodnati-option-check" aria-hidden="true"></span><span>Use 50 Referral Points</span></label>`);
+  }
+  const referralCheck = document.getElementById('fcReferralPointsCheck');
+  const referralRow = document.getElementById('fcReferralPointsRow');
+  const deliveryRow = document.getElementById('foodnatiDeliveryFee')?.closest('.foodnati-bill-row');
+  if (deliveryRow && !document.getElementById('fcReferralBillRow')) {
+    deliveryRow.insertAdjacentHTML('afterend', `<div id="fcReferralBillRow" class="foodnati-bill-row" hidden style="display:none;color:#16803d"><span>Coupon Applied</span><span id="fcReferralBillAmount"></span></div>`);
+  }
+  referralCheck?.addEventListener('change', updateRealBill);
+
   // Notification reminder directly below the bill card.
   (() => {
     const bill = document.getElementById('foodnatiBillCard');
@@ -231,6 +244,9 @@ function initFoodnatiCheckout(){
 
     list.setAttribute("aria-busy", "true");
     showBillLoading();
+    if (referralRow) { referralRow.hidden = true; referralRow.style.setProperty("display", "none", "important"); }
+    const referralBill = document.getElementById("fcReferralBillRow");
+    if (referralBill) { referralBill.hidden = true; referralBill.style.setProperty("display", "none", "important"); }
 
     for (let i = 0; i < count; i++) {
       const row = document.createElement("div");
@@ -800,8 +816,16 @@ if (delta < 0 && next === 0) {
       window.dispatchEvent(new Event('foodnati:coupon-cleared'));
     }
     const couponDiscount = coupon ? Math.min(subtotal, Number(coupon.discount) || 0) : 0;
+    const referralEligible = complete && subtotal >= 50;
+    if (referralRow) { referralRow.hidden = !referralEligible; referralRow.style.setProperty('display', referralEligible ? 'flex' : 'none', 'important'); }
+    if (!referralEligible && referralCheck) referralCheck.checked = false;
+    const referralDiscount = referralEligible && referralCheck?.checked ? 50 : 0;
+    const referralBillRow = document.getElementById('fcReferralBillRow');
+    if (referralBillRow) { referralBillRow.hidden = !referralDiscount; referralBillRow.style.setProperty('display', referralDiscount ? 'flex' : 'none', 'important'); }
+    billText('fcReferralBillAmount', referralDiscount ? '-' + formatPrice(referralDiscount) : '');
+    // Preview only: do not alter the actual payable amount or payment data.
     const totalDisplay = canPay ? formatPrice(Math.max(0, subtotal + tax + fee - couponDiscount)) : '—';
-    billText('foodnatiBillItemTotal', complete ? formatPrice(subtotal) : '—');
+    billText('foodnatiBillItemTotal', complete ? formatPrice(subtotal - referralDiscount) : '—');
     billText('foodnatiBillTax', complete ? formatPrice(tax) : '—');
     billText('foodnatiDeliveryKm', distanceReady ? distanceKm.toFixed(2) : '—');
     billText('foodnatiDeliveryFee', free ? 'FREE' : complete && distanceReady ? formatPrice(fee) : '—');
