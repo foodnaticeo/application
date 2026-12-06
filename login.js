@@ -293,10 +293,13 @@
       screen.innerHTML = `<style>
       #fnSignupReferral {position:fixed!important;inset:0!important;width:100%!important;height:100%!important;z-index:2147483647!important;visibility:visible!important;opacity:1!important;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,#1254b5 0%,#1254b5 25%,#176bd9 50%,#3298ff 75%,#1254b5 100%);font-family:'DM Sans',sans-serif;color:white;}
       html.fn-referral-active,html.fn-referral-active body{overflow:hidden!important;overscroll-behavior:none!important;}
-      #fnSignupReferral{position:absolute!important;inset:auto 0 auto 0!important;top:var(--fn-ref-top,0px)!important;height:var(--fn-ref-height,100vh)!important;overscroll-behavior:none;}
-      #fnSignupReferral.fn-keyboard .fn-content{top:50%;}
-      #fnSignupReferral.fn-keyboard .fn-art{max-height:clamp(0px,calc(var(--fn-ref-height,100vh) - 210px),55vh);}
-      #fnSignupReferral.fn-keyboard .fn-skip{margin-top:4px;}
+      #fnSignupReferral{position:fixed!important;inset:0!important;height:var(--fn-ref-normal,100vh)!important;overscroll-behavior:none;transform:translate3d(0,var(--fn-ref-offset,0px),0);}
+      #fnSignupReferral .fn-content{transition:transform 220ms cubic-bezier(.22,.61,.36,1);will-change:transform;}
+      #fnSignupReferral.fn-keyboard .fn-content{transform:translate(-50%,calc(-50% - var(--fn-ref-lift,0px)));}
+      #fnSignupReferral.fn-keyboard .fn-art{max-height:var(--fn-ref-art,55vh);}
+      #fnSignupReferral .fn-art{transition:max-height 220ms cubic-bezier(.22,.61,.36,1);}
+      @media(prefers-reduced-motion:reduce){#fnSignupReferral .fn-content,#fnSignupReferral .fn-art{transition:none!important;}}
+      
       #fnSignupReferral *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
       #fnSignupReferral:before{content:'';position:absolute;top:50%;left:50%;width:160vmax;height:160vmax;z-index:-1;pointer-events:none;background:repeating-conic-gradient(rgba(0,30,100,.14) 0deg 15deg,transparent 15deg 30deg);animation:fnSignupRays 25s linear infinite;}
       @keyframes fnSignupRays{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
@@ -335,13 +338,17 @@
         viewportFrame=requestAnimationFrame(()=>{
           if(!screen.isConnected)return;
           const height=vv?.height||window.innerHeight;
-          normalHeight=Math.max(normalHeight,height);
-          const keyboard=normalHeight-height>80 || (document.activeElement===input && window.innerHeight-height>80);
-          const parentTop=document.body.getBoundingClientRect().top+window.scrollY;
-          screen.style.setProperty('--fn-ref-height',height+'px');
-          screen.style.setProperty('--fn-ref-top',((vv?.pageTop??window.scrollY)-parentTop)+'px');
-          screen.classList.toggle('fn-keyboard',keyboard);
-          if(screen.scrollTop)screen.scrollTop=0;
+          const focused=document.activeElement===input;
+          if(!focused && height>=normalHeight-30) normalHeight=Math.max(height,window.innerHeight);
+          if(!normalHeight)normalHeight=height;
+          const loss=Math.max(0,normalHeight-height);
+          const keyboard=loss>60;
+          const set=(key,value)=>{const v=Math.round(value)+'px';if(screen.style.getPropertyValue(key)!==v)screen.style.setProperty(key,v);};
+          set('--fn-ref-normal',normalHeight);
+          set('--fn-ref-offset',Math.max(0,vv?.offsetTop||0));
+          set('--fn-ref-art',Math.max(0,Math.min(normalHeight*.55,height-220)));
+          set('--fn-ref-lift',Math.max(0,normalHeight*.45-height*.5));
+          if(screen.classList.contains('fn-keyboard')!==keyboard)screen.classList.toggle('fn-keyboard',keyboard);
         });
       }
       function resetViewport(){normalHeight=0;updateViewport();}
@@ -389,7 +396,7 @@
       document.addEventListener('visibilitychange',onHidden);
       input.addEventListener('input',()=>{input.value=input.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,7);});
       screen.querySelector('form').addEventListener('submit',async event=>{
-        event.preventDefault();if(busy)return;const code=input.value;input.blur();document.activeElement?.blur?.();updateViewport();
+        event.preventDefault();if(busy)return;const code=input.value;input.blur();updateViewport();
         if(!/^[A-Z0-9]{7}$/.test(code)){showToast(code?'Enter a valid 7-character code.':'Please enter your referral code.');return;}
         busy=true;apply.disabled=skip.disabled=input.disabled=true;apply.innerHTML='<span class="fn-spin" aria-hidden="true"></span>';apply.setAttribute('aria-busy','true');
         try{
@@ -1266,6 +1273,7 @@ if (!fromCheckout) {
     function update() {
       cancelAnimationFrame(frame);
       frame=requestAnimationFrame(() => {
+        if(document.getElementById('fnSignupReferral'))return;
         const open=overlay.classList.contains('is-open');
         if (!open) {
           if(wasOpen){root.classList.remove('fn-login-active'); overlay.classList.remove('fn-login-keyboard'); overlay.style.removeProperty('--fn-login-height'); overlay.style.removeProperty('--fn-login-top'); overlay.style.removeProperty('--fn-login-art-height'); if(!root.classList.contains('fn-checkout-active')) window.scrollTo(0,savedY);}
