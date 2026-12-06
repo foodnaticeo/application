@@ -299,6 +299,35 @@
     }
   }
 
+  // Optional referral entry for newly registered customers.
+  function askReferralCode() {
+    return new Promise(resolve => {
+      const screen = document.createElement('div');
+      screen.id = 'fnSignupReferral';
+      screen.innerHTML = `<style>
+        #fnSignupReferral {position:absolute;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,#157b32 0%,#157b32 25%,#17973e 50%,#20c65a 75%,#157b32 100%);color:white;font-family:'DM Sans',sans-serif;box-sizing:border-box;padding:24px;}
+        #fnSignupReferral:before {content:'';position:absolute;top:50%;left:50%;width:160vmax;height:160vmax;z-index:-1;pointer-events:none;background:repeating-conic-gradient(from 0deg,rgba(0,65,20,.12) 0deg 15deg,transparent 15deg 30deg);animation:fnSignupRays 25s linear infinite;}
+        @keyframes fnSignupRays {from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+        #fnSignupReferral form {width:100%;max-width:360px;text-align:center;margin:0;max-height:100%;overflow:auto;}
+        #fnSignupReferral h2 {font-size:29px;margin:12px 0;color:white;}
+        #fnSignupReferral p {font-size:15px;margin:0 0 24px;color:white;}
+        #fnSignupReferral input {box-sizing:border-box;width:100%;height:56px;border:0;border-radius:14px;background:white;color:#17243b;text-align:center;font-size:22px!important;letter-spacing:4px;text-transform:uppercase;outline:none;}
+        #fnSignupReferral button {width:100%;height:52px;border:0;border-radius:14px;font:700 16px 'DM Sans',sans-serif;margin-top:12px;cursor:pointer;}
+        #fnSignupReferral .fn-apply {background:#ffcf44;color:#173c24;}
+        #fnSignupReferral .fn-skip {background:transparent;color:white;}
+        #fnSignupReferral .fn-error {min-height:20px;font-size:13px;margin:8px 0 0;}
+        @media(prefers-reduced-motion:reduce){#fnSignupReferral:before{animation:none;transform:translate(-50%,-50%);}}
+      </style><form><div aria-hidden="true" style="font-size:58px">🎟️</div><h2>Have a referral code?</h2><p>Enter your friend's 7-character code.</p><input aria-label="Referral code" maxlength="7" placeholder="Enter code" autocomplete="off" autocapitalize="characters" spellcheck="false"><p class="fn-error" role="status"></p><button class="fn-apply" type="submit">Continue</button><button class="fn-skip" type="button">Skip</button></form>`;
+      const input = screen.querySelector('input');
+      const finish = code => { screen.remove(); resolve(code); };
+      input.addEventListener('input', () => { input.value = input.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,7); screen.querySelector('.fn-error').textContent = ''; });
+      screen.querySelector('form').addEventListener('submit', event => { event.preventDefault(); if (!/^[A-Z0-9]{7}$/.test(input.value)) { screen.querySelector('.fn-error').textContent = 'Enter a valid 7-character code.'; return; } finish(input.value); });
+      screen.querySelector('.fn-skip').addEventListener('click', () => finish(null));
+      document.activeElement?.blur?.();
+      overlay.appendChild(screen);
+    });
+  }
+
   /* ==========================================
      LOGIN STEPS
   ========================================== */
@@ -387,6 +416,7 @@
 
   function closeLogin() {
 
+    if (document.getElementById('fnSignupReferral')) return;
     ++version;
     resetOtp();
 
@@ -410,6 +440,7 @@
   ========================================== */
 
   function loginBack() {
+    if (document.getElementById('fnSignupReferral')) return;
 
     ++version;
     resetOtp();
@@ -933,6 +964,15 @@
           }
 
           if (request !== version) return;
+
+          if (!existing && !profiles?.length) {
+            const referralCode = await askReferralCode();
+            if (request !== version) return;
+            if (referralCode) {
+              // Pending input only; no reward or claim is authorized here.
+              try { localStorage.setItem('foodnati_pending_referral_' + auth.currentUser.uid, referralCode); } catch (_) {}
+            }
+          }
 
           const session = {
             name,
