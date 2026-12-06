@@ -226,6 +226,15 @@ document.addEventListener('DOMContentLoaded', () => {
       delivery_distance: textOf('foodnatiDeliveryKm'),
       coupon: coupon ? {code:coupon.code || '',discount:Number(coupon.discount)||0} : null,
       displayed_discount: money('foodnatiBillDiscount'),
+      referral_points_used: (() => {
+        const check = document.getElementById('fcReferralPointsCheck');
+        const row = document.getElementById('fcReferralBillRow');
+        const amount = Math.abs(money('fcReferralBillAmount') || 0);
+        const subtotal = Number(window.foodnatiCheckoutSubtotal);
+        return check?.checked && !check.disabled && row && !row.hidden &&
+          Number.isFinite(amount) && amount > 0 && Number.isFinite(subtotal) && amount <= subtotal
+          ? amount : 0;
+      })(),
       final_total: money('foodnatiBillFinalTotal')
     };
     if (Number.isFinite(originalFee)) {
