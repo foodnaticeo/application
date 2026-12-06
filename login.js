@@ -192,10 +192,51 @@
      OPEN PROFILE
   ========================================== */
 
-  let walletRequest = 0;
+  let walletRequest = 0, walletTimer, walletChannel, walletBusy = false, walletQueued = false;
+  let walletValue = null;
+  function stopWallet() {
+    ++walletRequest;
+    clearInterval(walletTimer);
+    walletTimer = null;
+    if (walletChannel) { try { db().removeChannel(walletChannel); } catch (_) {} walletChannel = null; }
+    walletBusy = walletQueued = false;
+    walletValue = null;
+  }
+  function startWallet(user) {
+    stopWallet();
+    const update = () => { if (!document.hidden && getUser()?.uid === user.uid && profilePage?.classList.contains('is-open')) refreshWallet(user); };
+    update();
+    walletTimer = setInterval(update, 2000);
+    try {
+      walletChannel = db().channel('wallet-' + Date.now())
+        .on('postgres_changes', {event:'*',schema:'public',table:'foodnati_referrals',filter:'device_1_mobile=eq.'+user.mobile_number}, update)
+        .on('postgres_changes', {event:'*',schema:'public',table:'foodnati_referrals',filter:'device_2_mobile=eq.'+user.mobile_number}, update)
+        .subscribe();
+    } catch (_) { /* Polling remains active. */ }
+  }
+  function showWalletAmount(count, amount) {
+    const next = String(amount), old = walletValue;
+    if (old === next) return;
+    walletValue = next;
+    count.textContent = next;
+    if (old === null || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !count.animate) return;
+    const track = document.createElement('span');
+    track.style.cssText = 'display:inline-grid;overflow:hidden;vertical-align:middle;line-height:1.2;';
+    const before = document.createElement('span'), after = document.createElement('span');
+    before.textContent = old; after.textContent = next;
+    before.style.gridArea = after.style.gridArea = '1 / 1';
+    before.setAttribute('aria-hidden','true');
+    track.append(before, after); count.replaceChildren(track);
+    const options = {duration:300,easing:'cubic-bezier(.22,.61,.36,1)',fill:'both'};
+    before.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-100%)',opacity:0}],options);
+    const animation = after.animate([{transform:'translateY(100%)',opacity:0},{transform:'translateY(0)',opacity:1}],options);
+    animation.onfinish = () => { if (count.firstChild === track) count.textContent = next; };
+  }
   async function refreshWallet(user) {
     const count = document.getElementById('foodnatiProfileWalletCount');
     if (!count) return;
+    if (walletBusy) { walletQueued = true; return; }
+    walletBusy = true;
     const request = ++walletRequest;
     if (!document.getElementById('fnWalletSpinnerStyle')) {
       const style = document.createElement('style');
@@ -203,7 +244,7 @@
       style.textContent = '@keyframes fnWalletSpin{to{transform:rotate(360deg)}} .fn-wallet-spinner{display:inline-block;width:14px;height:14px;box-sizing:border-box;border:2px solid #d9f5df;border-top-color:#55b96c;border-radius:50%;vertical-align:middle;animation:fnWalletSpin .7s linear infinite;}';
       document.head.appendChild(style);
     }
-    count.innerHTML = '<span class="fn-wallet-spinner" role="status" aria-label="Loading balance"></span>';
+    if (walletValue === null) count.innerHTML = '<span class="fn-wallet-spinner" role="status" aria-label="Loading balance"></span>';
     try {
       const number = user.mobile_number;
       const {data, error} = await db()
@@ -218,10 +259,15 @@
         return total;
       }, 0);
       if (!Number.isFinite(amount) || amount < 0) throw new Error('Invalid wallet balance');
-      if (request === walletRequest && getUser()?.uid === user.uid) count.textContent = String(amount);
+      if (request === walletRequest && getUser()?.uid === user.uid) showWalletAmount(count, amount);
     } catch (error) {
-      if (request === walletRequest && getUser()?.uid === user.uid) count.textContent = '—';
+      if (request === walletRequest && getUser()?.uid === user.uid && walletValue === null) count.textContent = '—';
       console.error('Foodnati wallet:', error);
+    } finally {
+      if (request === walletRequest) {
+        walletBusy = false;
+        if (walletQueued) { walletQueued = false; refreshWallet(user); }
+      }
     }
   }
 
@@ -273,7 +319,7 @@
     );
 
     profilePage.scrollTop = 0;
-    refreshWallet(user);
+    startWallet(user);
   }
 
   /* ==========================================
@@ -281,6 +327,7 @@
   ========================================== */
 
   function closeProfile() {
+    stopWallet();
 
     profilePage = document.getElementById('mithaiProfilePage');
 
