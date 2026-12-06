@@ -57,9 +57,9 @@ function initFoodnatiCheckout(){
 
 
   // Referral points preview only; no wallet redemption or payment integration.
-  const cookingRow = document.getElementById('foodnatiCooking')?.closest('.foodnati-option-row');
-  if (cookingRow && !document.getElementById('fcReferralPointsRow')) {
-    cookingRow.insertAdjacentHTML('beforebegin', `<label id="fcReferralPointsRow" class="foodnati-option-row" hidden style="display:none"><input type="checkbox" id="fcReferralPointsCheck"><span class="foodnati-option-check" aria-hidden="true"></span><span id="fcReferralPointsText"></span></label>`);
+  const cartTotalRow = document.getElementById('foodnatiBillItemTotal')?.closest('.foodnati-bill-row');
+  if (cartTotalRow && !document.getElementById('fcReferralPointsRow')) {
+    cartTotalRow.insertAdjacentHTML('beforebegin', `<label id="fcReferralPointsRow" class="foodnati-option-row" hidden style="display:none"><input type="checkbox" id="fcReferralPointsCheck"><span class="foodnati-option-check" aria-hidden="true"></span><span id="fcReferralPointsText"></span></label>`);
   }
   const referralCheck = document.getElementById('fcReferralPointsCheck');
   const referralRow = document.getElementById('fcReferralPointsRow');
@@ -70,7 +70,7 @@ function initFoodnatiCheckout(){
   let referralBalance = 0, referralLoading = false, referralUid = null, referralVersion = 0;
   const referralText = document.getElementById('fcReferralPointsText');
   const referralStyle = document.createElement('style');
-  referralStyle.textContent = `#fcReferralPointsRow{margin:0 0 12px;padding:12px;border:1px solid #eee;border-radius:10px;background:#fff;align-items:center;gap:10px} #fcReferralPointsRow[hidden]{display:none!important} #fcReferralPointsText.fc-loading{display:inline-block;width:130px;height:13px;border-radius:4px;background:linear-gradient(90deg,#eee,#fafafa,#eee);background-size:200% 100%;animation:foodnatiCheckoutShimmer 1.3s infinite} @media(prefers-reduced-motion:reduce){#fcReferralPointsText.fc-loading{animation:none}}`;
+  referralStyle.textContent = `#fcReferralPointsRow{margin:0 0 10px;padding:4px 0 10px;border:0;border-bottom:1px solid #eee;border-radius:0;background:transparent;align-items:center;gap:10px} #fcReferralPointsRow[hidden]{display:none!important} #fcReferralPointsText.fc-loading{display:inline-block;width:130px;height:13px;border-radius:4px;background:linear-gradient(90deg,#eee,#fafafa,#eee);background-size:200% 100%;animation:foodnatiCheckoutShimmer 1.3s infinite} @media(prefers-reduced-motion:reduce){#fcReferralPointsText.fc-loading{animation:none}}`;
   document.head.appendChild(referralStyle);
   function referralUser(){return window.mithaiGetLoggedInUser?.() || null;}
   async function loadReferralPoints(){
