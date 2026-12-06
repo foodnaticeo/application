@@ -56,7 +56,7 @@ function initFoodnatiCheckout(){
 
 
 
-  // Referral points preview only; no wallet redemption or payment integration.
+  // Referral points discount applied to checkout payable.
   const cartTotalRow = document.getElementById('foodnatiBillItemTotal')?.closest('.foodnati-bill-row');
   if (cartTotalRow && !document.getElementById('fcReferralPointsRow')) {
     cartTotalRow.insertAdjacentHTML('beforebegin', `<label id="fcReferralPointsRow" class="foodnati-option-row" hidden style="display:none"><input type="checkbox" id="fcReferralPointsCheck"><span class="foodnati-option-check" aria-hidden="true"></span><span id="fcReferralPointsText"></span></label>`);
@@ -841,9 +841,9 @@ if (delta < 0 && next === 0) {
       coupon = null;
       window.dispatchEvent(new Event('foodnati:coupon-cleared'));
     }
-    const couponDiscount = coupon ? Math.min(subtotal, Number(coupon.discount) || 0) : 0;
+    const couponDiscount = coupon ? Math.max(0, Math.min(subtotal, Number(coupon.discount) || 0)) : 0;
     const referralLoggedIn = !!referralUser() && referralUser().uid === referralUid;
-    const referralEligible = referralLoggedIn && !referralLoading && complete && referralBalance > 0 && subtotal >= referralBalance;
+    const referralEligible = referralLoggedIn && !referralLoading && complete && referralBalance > 0 && subtotal - couponDiscount >= referralBalance;
     const referralVisible = referralEligible || (referralLoggedIn && referralLoading);
     if (referralRow) { referralRow.hidden = !referralVisible; referralRow.style.setProperty('display', referralVisible ? 'flex' : 'none', 'important'); }
     if (referralText) { referralText.classList.toggle('fc-loading', referralLoading); referralText.textContent = referralLoading ? '' : `Use ${referralBalance} Referral Points`; }
@@ -852,9 +852,9 @@ if (delta < 0 && next === 0) {
     const referralBillRow = document.getElementById('fcReferralBillRow');
     if (referralBillRow) { referralBillRow.hidden = !referralDiscount; referralBillRow.style.setProperty('display', referralDiscount ? 'flex' : 'none', 'important'); }
     billText('fcReferralBillAmount', referralDiscount ? '-' + formatPrice(referralDiscount) : '');
-    // Preview only: do not alter the actual payable amount or payment data.
-    const totalDisplay = canPay ? formatPrice(Math.max(0, subtotal + tax + fee - couponDiscount)) : '—';
-    billText('foodnatiBillItemTotal', complete ? formatPrice(subtotal - referralDiscount) : '—');
+    // Apply each discount once; keep the original subtotal for bill reconciliation.
+    const totalDisplay = canPay ? formatPrice(Math.max(0, subtotal + tax + fee - couponDiscount - referralDiscount)) : '—';
+    billText('foodnatiBillItemTotal', complete ? formatPrice(subtotal) : '—');
     billText('foodnatiBillTax', complete ? formatPrice(tax) : '—');
     billText('foodnatiDeliveryKm', distanceReady ? distanceKm.toFixed(2) : '—');
     billText('foodnatiDeliveryFee', free ? 'FREE' : complete && distanceReady ? formatPrice(fee) : '—');
@@ -868,9 +868,9 @@ if (delta < 0 && next === 0) {
     syncCouponBillRow(couponDiscount > 0, coupon);
     billText('foodnatiBillFinalTotal', totalDisplay);
     billText('foodnatiHeaderTotal', totalDisplay);
-    // Keep To Pay unchanged. Savings are an informational promo display.
+    // Include referral redemption in displayed savings.
     const deliverySavings = free && normalFee !== null ? normalFee : 0;
-    const totalSavings = menuSavings + deliverySavings + couponDiscount;
+    const totalSavings = menuSavings + deliverySavings + couponDiscount + referralDiscount;
     billText('foodnatiOriginalTotal', '');
     billText('foodnatiBillSavings', complete && totalSavings > 0
       ? formatPrice(totalSavings) + ' saved on the total!'
