@@ -1,4 +1,5 @@
-(function () {
+(function () 
+ {
     "use strict";
     if (window.__foodnatiReferralInstalled) return;
     window.__foodnatiReferralInstalled = true;
