@@ -144,8 +144,9 @@ document.addEventListener('DOMContentLoaded', () => {
 @keyframes fnFoodCycle{0%{opacity:0;transform:scale(.4) rotate(-15deg)}7%,26%{opacity:1;transform:scale(1)}33%,100%{opacity:0;transform:scale(.5) rotate(15deg)}}
 @keyframes fnFoodRay{0%{opacity:0;transform:rotate(var(--a)) translateY(-35px) scaleY(.3)}30%{opacity:.8}100%{opacity:0;transform:rotate(var(--a)) translateY(-150px) scaleY(1.5)}}
 .fn-success[data-state="pending"] .fn-circle,.fn-success[data-state="pending"] .fn-blast,.fn-success[data-state="pending"] .fn-ripple,.fn-success:not([data-state="success"]) .fn-offers-image{display:none!important}
-.fn-success[data-state="pending"] .fn-status{opacity:1;transform:none;animation:none}
+.fn-success[data-state="pending"] .fn-status{display:none!important}
 .fn-success:not([data-state="pending"]) .fn-food-loading{display:none}
+.fn-success[data-state="success"] .fn-circle{background:transparent;box-shadow:none}.fn-success[data-state="success"] .fn-tick-svg{width:100%;height:100%}.fn-success[data-state="success"] .fn-ripple{border-color:#d71969}
 @media(prefers-reduced-motion:reduce){.fn-food-loading img{animation:none;opacity:0}.fn-food-loading img:first-of-type{opacity:1}.fn-food-ray{display:none}}
 `;
    document.head.appendChild(css);
@@ -291,7 +292,7 @@ document.addEventListener('DOMContentLoaded', () => {
      ];
      const foodLoading = '<div class="fn-food-loading">' + Array.from({length:28},(_,i)=>`<i class="fn-food-ray" style="--a:${i*360/28}deg;--d:${i%5*.07}s"></i>`).join('') + fnFoodAssets.map((src,i)=>`<img src="${src}" alt="" style="--d:${i*.85}s">`).join('') + '</div>';
      const blast = particles.map(([type,x,y,color]) => `<span class="fn-celebration-particle fn-${type}" style="--x:${x}px;--y:${y}px;${color?'--color:'+color:''}"></span>`).join('');
-     overlay.innerHTML = `<div class="fn-success-box"><div class="fn-animation-box">${foodLoading}<div class="fn-blast">${blast}</div><div class="fn-ripple"></div><div class="fn-ripple second"></div><div class="fn-circle"><svg class="fn-tick-svg" viewBox="0 0 100 100"><path class="fn-tick" d="M22 52 L42 70 L78 32"/></svg></div></div><div class="fn-status">Placing Order...</div></div><img src="mithai-local://images/offerss.webp" class="fn-offers-image" alt="Offers" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='offerss.webp';}else{console.warn('Foodnati: offerss.webp not found in app images or webpage folder');}">`;
+     overlay.innerHTML = `<div class="fn-success-box"><div class="fn-animation-box">${foodLoading}<div class="fn-blast">${blast}</div><div class="fn-ripple"></div><div class="fn-ripple second"></div><div class="fn-circle"><svg class="fn-tick-svg" viewBox="0 0 100 100"><path fill="#d71969" d="M50 5Q60 5 66 14Q78 11 85 22Q94 29 91 41Q100 50 91 59Q94 71 85 78Q78 89 66 86Q60 95 50 95Q40 95 34 86Q22 89 15 78Q6 71 9 59Q0 50 9 41Q6 29 15 22Q22 11 34 14Q40 5 50 5Z"/><path class="fn-tick" d="M29 49L43 63L71 35" fill="none" stroke="white" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div><div class="fn-status"></div></div><img src="mithai-local://images/offerss.webp" class="fn-offers-image" alt="Offers" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='offerss.webp';}else{console.warn('Foodnati: offerss.webp not found in app images or webpage folder');}">`;
      document.body.appendChild(overlay);
      overlay.style.setProperty('z-index','2147483647','important');
      overlayUI = {overlay,scene:overlay.querySelector('.fn-circle'),title:overlay.querySelector('.fn-status')};
