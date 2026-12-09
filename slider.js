@@ -145,6 +145,41 @@ document.addEventListener('DOMContentLoaded', () => {
 `;
    document.head.appendChild(css);
   const haptic = () => { try { window.mithaiHaptic?.(); } catch (_) {} };
+  // Unlock audio during the user's slider gesture (iOS/Android WebView).
+  let successAudio;
+  function unlockSuccessAudio() {
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      if (!successAudio) successAudio = new AudioContext();
+      if (successAudio.state !== 'running') successAudio.resume().catch(() => {});
+    } catch (_) {}
+  }
+  function orderSuccessFeedback() {
+    try {
+      if (typeof window.mithaiHaptic === 'function') window.mithaiHaptic();
+      else navigator.vibrate?.([60, 45, 90]);
+    } catch (_) {}
+    try {
+      if (!successAudio || successAudio.state !== 'running') return;
+      const t = successAudio.currentTime;
+      [523.25, 659.25, 783.99, 1046.5].forEach((frequency, i) => {
+        const oscillator = successAudio.createOscillator();
+        const gain = successAudio.createGain();
+        const start = t + i * 0.085;
+        oscillator.type = 'sine';
+        oscillator.frequency.value = frequency;
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(0.16, start + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.24);
+        oscillator.connect(gain); gain.connect(successAudio.destination);
+        oscillator.start(start); oscillator.stop(start + 0.25);
+      });
+    } catch (_) {}
+  }
+  handle.addEventListener('pointerdown', unlockSuccessAudio, {passive:true});
+  handle.addEventListener('keydown', unlockSuccessAudio);
+
   const maxX = () => Math.max(0, slider.clientWidth - handle.offsetWidth - 8);
   const stopHint = () => handle.classList.remove('is-hinting');
   const startHint = () => { if (!dragging && !busy && !completed && currentX === 0) handle.classList.add('is-hinting'); };
@@ -295,7 +330,7 @@ document.addEventListener('DOMContentLoaded', () => {
      async function success(orderId, submittedPayload) {
      busy = true; completed = true;
      handle.innerHTML = '<i class="fa-solid fa-check"></i>';
-     label.textContent = ''; haptic();
+     label.textContent = ''; orderSuccessFeedback();
      if (overlayUI) {
        overlayUI.overlay.dataset.state = 'success';
        overlayUI.overlay.setAttribute('aria-label', 'Order placed successfully');
