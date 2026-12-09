@@ -1,6 +1,3 @@
-
-
-/* FOODNATI FCM RECEIVER — Android + iOS; display + order saving */
 (function () {
   'use strict';
   const normalize = value => typeof value === 'string' ? value.trim() :
