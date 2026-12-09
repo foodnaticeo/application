@@ -1,3 +1,6 @@
+
+
+/* FOODNATI FCM RECEIVER — Android + iOS; display + order saving */
 (function () {
   'use strict';
   const normalize = value => typeof value === 'string' ? value.trim() :
@@ -84,14 +87,8 @@ document.addEventListener('DOMContentLoaded', () => {
   let noticeTimer;
   function showFCMStatus(message, isError = true) {
     clearTimeout(noticeTimer);
-    fcmNotice.textContent = message;
-    fcmNotice.style.display = 'block';
-    fcmNotice.style.background = isError ? '#fff1f0' : '#eaf8ef';
-    fcmNotice.style.color = isError ? '#a61b1b' : '#176b37';
-    fcmNotice.style.border = '1px solid ' + (isError ? '#f5b8b4' : '#b3e0c1');
+    fcmNotice.style.display = 'none';
     (isError ? console.error : console.info)('[Foodnati FCM Slide]', message);
-    // Leave error visible for inspection; success clears after 8 seconds.
-    if (!isError) noticeTimer = setTimeout(() => { fcmNotice.style.display = 'none'; }, 8000);
   }
   window.foodnatiShowFCMStatus = showFCMStatus;
   const originalHandle = handle.innerHTML;
@@ -136,7 +133,7 @@ document.addEventListener('DOMContentLoaded', () => {
   `;
    css.textContent += `
 .fn-food-loading{position:absolute;inset:0;display:grid;place-items:center;overflow:visible}
-.fn-food-loading img{position:absolute;width:82px;height:82px;object-fit:contain;animation:fnFoodCycle 2.55s var(--d) infinite both}
+.fn-food-loading img{position:absolute;width:82px;height:82px;object-fit:contain;opacity:0;animation:fnFoodCycle 2.55s var(--d) infinite backwards}
 .fn-food-ray{position:absolute;left:50%;top:50%;width:2px;height:55px;background:linear-gradient(transparent,#ee82a7,transparent);animation:fnFoodRay .85s var(--d) infinite both}
 @keyframes fnFoodCycle{0%{opacity:0;transform:scale(.4) rotate(-15deg)}7%,26%{opacity:1;transform:scale(1)}33%,100%{opacity:0;transform:scale(.5) rotate(15deg)}}
 @keyframes fnFoodRay{0%{opacity:0;transform:rotate(var(--a)) translateY(-35px) scaleY(.3)}30%{opacity:.8}100%{opacity:0;transform:rotate(var(--a)) translateY(-150px) scaleY(1.5)}}
@@ -274,7 +271,6 @@ document.addEventListener('DOMContentLoaded', () => {
   let overlayStart = 0;
   const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
    function showOrderOverlay(address) {
-     overlayStart = Date.now();
      const overlay = document.createElement('div');
      overlay.className = 'fn-success';
      overlay.dataset.state = 'pending';
@@ -291,6 +287,7 @@ document.addEventListener('DOMContentLoaded', () => {
      const blast = particles.map(([type,x,y,color]) => `<span class="fn-celebration-particle fn-${type}" style="--x:${x}px;--y:${y}px;${color?'--color:'+color:''}"></span>`).join('');
      overlay.innerHTML = `<div class="fn-success-box"><div class="fn-animation-box">${foodLoading}<div class="fn-blast">${blast}</div><div class="fn-ripple"></div><div class="fn-ripple second"></div><div class="fn-circle"><svg class="fn-tick-svg" viewBox="0 0 100 100"><path fill="#d71969" d="M50 5Q60 5 66 14Q78 11 85 22Q94 29 91 41Q100 50 91 59Q94 71 85 78Q78 89 66 86Q60 95 50 95Q40 95 34 86Q22 89 15 78Q6 71 9 59Q0 50 9 41Q6 29 15 22Q22 11 34 14Q40 5 50 5Z"/><path class="fn-tick" d="M29 49L43 63L71 35" fill="none" stroke="white" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div><div class="fn-status"></div></div><img src="mithai-local://images/offerss.webp" class="fn-offers-image" alt="Offers" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='offerss.webp';}else{console.warn('Foodnati: offerss.webp not found in app images or webpage folder');}">`;
      document.body.appendChild(overlay);
+     overlayStart = performance.now();
      overlay.style.setProperty('z-index','2147483647','important');
      overlayUI = {overlay,scene:overlay.querySelector('.fn-circle'),title:overlay.querySelector('.fn-status')};
    }
@@ -450,11 +447,8 @@ async function submit() {
       const {data:orderId,error} = await db.rpc('foodnati_submit_order',{p_order:payload});
       if (error) throw error;
       if (!/^\d+$/.test(String(orderId || ''))) throw new Error('Invalid order confirmation');
-       if (overlayUI) {
-         overlayUI.overlay.dataset.state = 'success';
-         overlayUI.overlay.setAttribute('aria-label', 'Order placed successfully');
-         overlayUI.title.textContent = 'Order Placed';
-       }
+       // Complete the first full food sequence before showing confirmed success.
+       await delay(Math.max(0, 2550 - (performance.now() - overlayStart)));
        // The submit RPC can ignore p_order.fcm_token. Save the real column,
       // checking both possible identifiers and verifying the persisted value.
       const saveOrderToken = async token => {
