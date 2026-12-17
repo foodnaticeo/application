@@ -80,6 +80,16 @@
         order: 0 !important;
       }
     `;
+    priceStyle.textContent += `
+      #fooditems .foodnati-image-wrap, .foodnati-sheet-image-wrap { position:relative; }
+      #fooditems .foodnati-availability-label, .foodnati-bottom-sheet .foodnati-availability-label {
+        position:absolute; left:8px; bottom:8px; z-index:5; color:#fff !important;
+        font:600 13px/1.2 Arial,sans-serif; text-shadow:0 1px 3px rgba(0,0,0,.65);
+        background:none; border:0; padding:0; box-shadow:none; pointer-events:none;
+        animation:none; transition:none;
+      }
+      .foodnati-bottom-sheet .foodnati-availability-label {font-size:19px;}
+    `;
     document.head.appendChild(priceStyle);
   }
 
@@ -430,14 +440,14 @@ function checkFoodnatiFreeDelivery(total) {
 
   function availabilityLabel(item) {
     if (isAvailable(item)) return "";
-    const label = item.store_status !== "open" ? "Closed" : "Out of Stock";
+    const label = String(item.store_status || "").toLowerCase() !== "open" ? "Closed" : "Out of Stock";
     return `<span class="foodnati-availability-label">${label}</span>`;
   }
 
   function isAvailable(item) {
     return !!item &&
-      item.stock_status === "on" &&
-      item.store_status === "open";
+      String(item.stock_status || "").toLowerCase() === "on" &&
+      String(item.store_status || "").toLowerCase() === "open";
   }
 
   /* ==========================================
@@ -481,6 +491,7 @@ function checkFoodnatiFreeDelivery(total) {
     document.body.classList.add("foodnati-sheet-open");
 
     sheet.querySelector(".foodnati-sheet-close")?.focus();
+    checkLiveAvailability();
   }
 
   /* ==========================================
@@ -745,6 +756,7 @@ items.forEach(item => {
 currentItems = items;
 renderFoodItems(items);
 updateFoodnatiFloatingCart();
+checkLiveAvailability();
 
     } catch (error) {
       console.error("Foodnati loading error:", error);
@@ -1100,6 +1112,71 @@ new MutationObserver(refreshFoodItemsForLocation).observe(document.body, {
 // Some location implementations update state asynchronously without an event.
 // Lightweight fallback checks only for a village change; it does NOT refetch repeatedly.
 setInterval(refreshFoodItemsForLocation, 500);
+
+// Live availability: patch only status labels and controls, never images or grids.
+let availabilityChannel = null;
+let availabilityBusy = false;
+let availabilityVersion = 0;
+function patchAvailability(row) {
+  if (!row || row.restaurant_id == null) return;
+  let products = row.products;
+  try { if (typeof products === "string") products = JSON.parse(products); } catch (_) { return; }
+  if (!Array.isArray(products)) return;
+  const stocks = new Map(products.map(p => [Number(p.product_id), p.stock_status]));
+  const changed = new Set();
+  for (const item of [...currentItems, selectedItem].filter(Boolean)) {
+    if (Number(item.restaurant_id) !== Number(row.restaurant_id)) continue;
+    const before = isAvailable(item) ? "" : availabilityLabel(item);
+    item.store_status = row.store_status;
+    item.stock_status = stocks.get(Number(item.product_id ?? item.id)) ?? "off";
+    const after = isAvailable(item) ? "" : availabilityLabel(item);
+    if (before !== after) changed.add(cartKey(item.id, item.restaurant_id));
+  }
+  if (!changed.size) return;
+  root.querySelectorAll('.foodnati-item-card[data-item-index]').forEach(card => {
+    const item = currentItems[Number(card.dataset.itemIndex)];
+    if (!item || !changed.has(cartKey(item.id, item.restaurant_id))) return;
+    const wrap = card.querySelector('.foodnati-image-wrap');
+    if (!wrap) return;
+    const old = wrap.querySelector('.fn-main-anchor, .foodnati-availability-label');
+    const html = quantityMarkup(item);
+    if (old) old.outerHTML = html;
+    else wrap.insertAdjacentHTML('beforeend', html);
+  });
+  if (selectedItem && sheet.classList.contains('active') && changed.has(cartKey(selectedItem.id, selectedItem.restaurant_id))) {
+    const wrap = sheetBody.querySelector('.foodnati-sheet-image-wrap');
+    const label = wrap?.querySelector('.foodnati-availability-label');
+    const html = availabilityLabel(selectedItem);
+    if (label) label.outerHTML = html;
+    else if (html) wrap?.insertAdjacentHTML('beforeend', html);
+    const controls = sheetBody.querySelector('.foodnati-sheet-add-wrap');
+    if (controls) controls.innerHTML = quantityMarkup(selectedItem, true);
+  }
+}
+async function checkLiveAvailability() {
+  const db = window.mithaiSupabase;
+  if (!db || availabilityBusy || document.hidden) return;
+  const ids = [...new Set([...currentItems, selectedItem].filter(Boolean).map(p => Number(p.restaurant_id)))];
+  if (!ids.length) return;
+  availabilityBusy = true;
+  const version = availabilityVersion;
+  const request = requestId;
+  try {
+    const {data, error} = await db.from('patnersfoodnati').select('restaurant_id,store_status,products').in('restaurant_id', ids);
+    if (!error && version === availabilityVersion && request === requestId) (data || []).forEach(patchAvailability);
+  } catch (_) {} finally { availabilityBusy = false; }
+}
+function startLiveAvailability() {
+  const db = window.mithaiSupabase;
+  if (!db || availabilityChannel || typeof db.channel !== 'function') return;
+  availabilityChannel = db.channel('foodnati-main-availability').on('postgres_changes', {event:'UPDATE', schema:'public', table:'patnersfoodnati'}, payload => {
+    availabilityVersion++;
+    patchAvailability(payload.new);
+  }).subscribe(status => { if (status === 'SUBSCRIBED') checkLiveAvailability(); });
+}
+setInterval(() => { startLiveAvailability(); checkLiveAvailability(); }, 5000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { startLiveAvailability(); checkLiveAvailability(); } });
+startLiveAvailability();
 
 // Initial load; the observer automatically retries once a village is selected.
 loadFoodnatiCategory("All");
