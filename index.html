@@ -1247,6 +1247,17 @@ body.foodnati-restaurant-detail-open #foodnatiFloatingCart {
   background:#ffeb55!important;
 }
 </style>
+<style id="fn-header-tap-zoom-style">
+/* Header icon tap zoom — location and profile only */
+.mithai-header .mithai-location-icon,
+.mithai-header .mithai-menu {
+    transform-origin: center;
+    -webkit-tap-highlight-color: transparent;
+}
+.mithai-header .mithai-menu:active {
+    transform: none;
+}
+</style>
 </head>
 
 <body>
@@ -4353,6 +4364,25 @@ new MutationObserver(schedule).observe(bar,{childList:true,subtree:true,characte
   );
 
   
+})();
+</script>
+<script id="fn-header-tap-zoom">
+(function () {
+    const selector = '.mithai-header .mithai-location-icon, .mithai-header .mithai-menu';
+    const animations = new WeakMap();
+    document.addEventListener('pointerdown', function (event) {
+        if (event.isPrimary === false || event.button !== 0) return;
+        const element = event.target instanceof Element && event.target.closest(selector);
+        if (!element || typeof element.animate !== 'function') return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const previous = animations.get(element);
+        if (previous) previous.cancel();
+        animations.set(element, element.animate([
+            { transform: 'scale(1)' },
+            { transform: 'scale(1.15)' },
+            { transform: 'scale(1)' }
+        ], { duration: 280, easing: 'ease-in-out' }));
+    }, { passive: true, capture: true });
 })();
 </script>
 </body>
