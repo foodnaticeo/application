@@ -752,25 +752,7 @@ html.fn-rest-android #mr-detail-screen * {
 .mr-products-scroll {overflow-anchor:none;scroll-snap-type:none;scroll-behavior:auto}
 @media(prefers-reduced-motion:reduce){.fn-rest-shell::before,.fn-rest-btn,.fn-rest-number{transition:none}.fn-rest-number span{animation-duration:.001s}}
 
-/* Exact unavailable settings supplied by user. 24px min-height wins over 18px height. */
-.mithai-restaurants-section .mr-card-controls .mr-unavailable,
-#mr-detail-screen .mr-card-controls .mr-unavailable {
-  position: absolute !important;
-  right: 2px !important;
-  bottom: 2px !important;
-  min-width: 0 !important;
-  width: 51px !important;
-  height: 18px !important;
-  min-height: 24px !important;
-  padding: 0 4px !important;
-  font-size: 6px !important;
-  font-weight: 600 !important;
-  border-radius: 12px !important;
-  background: #f5f5f5 !important;
-  color: #999 !important;
-  border: 1px solid #ddd !important;
-  cursor: not-allowed !important;
-}
+
 
 /* FOODNATI - SMART STICKY SEARCH */
 
@@ -831,3 +813,12 @@ html.fn-rest-android #mr-detail-screen .mr-detail-nav {
   padding-top: 0 !important;
   margin-top: 0 !important;
 }
+/* Plain availability text, independent of quantity controls. */
+#restaurants .foodnati-image-wrap, #mr-detail-screen .foodnati-image-wrap {position:relative;}
+#restaurants .mr-availability-label, #mr-detail-screen .mr-availability-label {
+ position:absolute; left:7px; bottom:7px; z-index:31; color:#fff !important;
+ font:600 12px/1.2 Arial,sans-serif !important; text-shadow:0 1px 2px rgba(0,0,0,.65);
+ background:none !important; border:0 !important; box-shadow:none !important;
+ padding:0; margin:0; pointer-events:none; animation:none !important; transition:none !important;
+}
+.mr-availability-label:empty, #mr-detail-screen .mr-detail-alert[hidden] {display:none !important;}
