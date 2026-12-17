@@ -304,7 +304,7 @@ function checkFoodnatiFreeDelivery(total) {
     const attributes = `data-product-id="${id}" data-restaurant-id="${restaurantId}"`;
 
     if (!isAvailable(item)) {
-      return `<button type="button" class="${baseClass}${inSheet ? '' : ' foodnati-unavailable'}" ${attributes} disabled>Unavailable</button>`;
+      return inSheet ? "" : availabilityLabel(item);
     }
 
     const qty = getQuantity(id, restaurantId);
@@ -428,6 +428,12 @@ function checkFoodnatiFreeDelivery(total) {
   const sheetScroll =
     sheet.querySelector(".foodnati-sheet-scroll");
 
+  function availabilityLabel(item) {
+    if (isAvailable(item)) return "";
+    const label = item.store_status !== "open" ? "Closed" : "Out of Stock";
+    return `<span class="foodnati-availability-label">${label}</span>`;
+  }
+
   function isAvailable(item) {
     return !!item &&
       item.stock_status === "on" &&
@@ -452,6 +458,7 @@ function checkFoodnatiFreeDelivery(total) {
     sheetBody.innerHTML = `
       <div class="foodnati-sheet-image-wrap">
         <img class="foodnati-sheet-image" src="${escapeHTML(item.image1 || "")}" alt="${escapeHTML(item.product_name || "")}">
+        ${availabilityLabel(item)}
         <button type="button" class="foodnati-sheet-close" aria-label="Close product details"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="foodnati-sheet-content">
