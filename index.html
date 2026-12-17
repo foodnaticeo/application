@@ -1218,9 +1218,13 @@ body.foodnati-restaurant-detail-open #foodnatiFloatingCart .foodnati-cart-show-b
 #fnClearCartDialog[hidden]{display:none!important;}
 .fn-clear-box{width:100%;max-width:310px;background:#fff;border-radius:22px;padding:22px 18px;text-align:center;font-family:Poppins,Arial,sans-serif;box-shadow:0 12px 40px #0002;}
 .fn-clear-box h2{font-size:18px;color:#17243b;margin:0 0 8px;}.fn-clear-box p{font-size:12px;color:#666;margin:0 0 18px;}
-.fn-clear-actions{display:flex;gap:10px;}.fn-clear-actions button{position:relative;isolation:isolate;overflow:hidden;flex:1;min-height:44px;border:0;border-radius:40px;font:700 14px Poppins,Arial,sans-serif;cursor:pointer;padding:9px 12px;background:#ff0075;color:#fff;}
-.fn-clear-actions button::before{content:"";position:absolute;inset:0;background:#ffeb55;border-radius:inherit;z-index:-2;}.fn-clear-actions button::after{content:"";position:absolute;inset:6px 0 0;background:#ff0075;border-radius:inherit;z-index:-1;}
-.fn-clear-actions .fn-clear-no{color:#17243b;background:#eee;}.fn-clear-actions .fn-clear-no::after{background:#eee;}
+ .fn-clear-actions{display:flex;gap:10px;}
+.fn-clear-actions button{flex:1;min-height:44px;border:1px solid transparent;border-radius:10px;font:600 14px Poppins,Arial,sans-serif;cursor:pointer;padding:9px 12px;background:#E82B65;color:#fff;box-shadow:none;text-shadow:none;appearance:none;-webkit-appearance:none;}
+.fn-clear-actions button::before,.fn-clear-actions button::after{content:none;display:none;}
+.fn-clear-actions .fn-clear-no{color:#17243b;background:#fff;border-color:#dfe2e7;}
+.fn-clear-actions button:active{opacity:.85;}
+.fn-clear-actions button:focus-visible{outline:2px solid #17243b;outline-offset:2px;}
+.fn-clear-actions button:disabled{opacity:.5;cursor:default;}
 </style>
 <style id="fn-cart-edge-fix">
 /* Keep the same pill geometry, without a visible outer border. */
