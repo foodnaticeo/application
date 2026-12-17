@@ -1,4 +1,21 @@
+#mr-detail-screen .mr-detail-hero {
+    position: relative;
+    width: 100%;
+    height: auto !important;
+    aspect-ratio: 3 / 1;
+    overflow: hidden;
+}
 
+#mr-detail-screen .mr-detail-hero img {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    transform: none !important;
+    filter: none !important;
+    opacity: 1 !important;
+}
 /* =========================================
    METHAI EXPLORE RESTAURANTS - COMPACT
 ========================================= */
