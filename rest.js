@@ -253,8 +253,8 @@
 
   function isAvailable(item) {
     return (
-      String(item.store_status || "").toLowerCase() === "open" &&
-      String(item.stock_status || "").toLowerCase() === "on"
+      String(item.store_status || "").trim().toLowerCase() === "open" &&
+      String(item.stock_status || "").trim().toLowerCase() === "on"
     );
   }
 
@@ -307,12 +307,18 @@
 
   if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add("fn-rest-android");
 
+  function availabilityLabel(item) {
+    if (String(item.store_status || "").trim().toLowerCase() !== "open") return "Closed";
+    if (String(item.stock_status || "").trim().toLowerCase() !== "on") return "Out of Stock";
+    return "";
+  }
+
   function controlsHTML(item) {
     const rid = Number(item.restaurant_id);
     const pid = Number(item.id);
     const count = getQuantity(item);
     if (!isAvailable(item)) {
-      return `<button class="foodnati-add-btn mr-unavailable" type="button" disabled>Unavailable</button>`;
+      return "";
     }
     const icon = path => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4.8" stroke-linecap="round" aria-hidden="true"><path d="${path}"/></svg>`;
     return `<div class="fn-rest-anchor" data-display-qty="${count}">
@@ -327,11 +333,17 @@
   function syncCardControl(card, item) {
     const container = card.querySelector(".mr-card-controls");
     if (!container) return;
-    const unavailable = !isAvailable(item);
+    const label = card.querySelector(".mr-availability-label");
+    const status = availabilityLabel(item);
+    if (label && label.textContent !== status) label.textContent = status;
+    const unavailable = Boolean(status);
     const existing = container.querySelector(".fn-rest-shell");
-    if (unavailable || !existing) {
-      const desired = controlsHTML(item);
-      if (container.innerHTML !== desired) container.innerHTML = desired;
+    if (unavailable) {
+      if (container.firstChild) container.replaceChildren();
+      return;
+    }
+    if (!existing) {
+      container.innerHTML = controlsHTML(item);
       return;
     }
     const anchor = existing.parentElement;
@@ -409,6 +421,7 @@ const higherPercent = hasComparison
             loading="lazy"
           >
 
+          <span class="mr-availability-label">${availabilityLabel(item)}</span>
           <div class="mr-card-controls">
             ${controlsHTML(item)}
           </div>
@@ -1112,7 +1125,7 @@ grid.addEventListener("keydown", event => {
   src="mithai-local://images/rescard.png"
   alt=""
 >
-        ${closed ? `<div class="mr-detail-alert">Uh-oh! Outlet is not accepting orders at the moment.</div>` : ""}
+        <div class="mr-detail-alert" ${closed ? "" : "hidden"}>Uh-oh! Outlet is not accepting orders at the moment.</div>
         <h1 class="mr-detail-name">${esc(restaurant.restaurant_name)}</h1>
         <div class="mr-detail-meta">
   ${hasRating ? `
@@ -1236,6 +1249,7 @@ grid.addEventListener("keydown", event => {
   </div>
 </div>
       </div>`;
+    detailScreen.dataset.restaurantId = String(restaurant.restaurant_id);
     detailScreen.scrollTop = 0;
     detailScreen.classList.add("mr-visible", "mr-loading");
     
@@ -1802,7 +1816,63 @@ if (spotlightVideo && spotlightSoundBtn) {
     }
   }
 
-  init();
+  // Availability-only updates: preserve cards, images, scroll and video.
+  let availabilityChannel = null;
+  let availabilityBusy = false;
+  let availabilityVersion = 0;
+  function applyAvailability(row) {
+    const rid = Number(row.restaurant_id);
+    const restaurant = restaurantCache.get(rid);
+    if (!restaurant) return;
+    let assigned = row.products;
+    if (typeof assigned === "string") {
+      try { assigned = JSON.parse(assigned); } catch (_) { assigned = null; }
+    }
+    const stocks = Array.isArray(assigned) ? new Map(assigned.filter(Boolean).map(p => [Number(p.product_id), p.stock_status])) : null;
+    if (row.store_status !== undefined) restaurant.store_status = row.store_status;
+    if (Array.isArray(assigned)) restaurant.products = assigned;
+    let changed = false;
+    for (const item of productCache.values()) {
+      if (Number(item.restaurant_id) !== rid) continue;
+      const stock = stocks ? (stocks.get(Number(item.id)) ?? "off") : item.stock_status;
+      if (item.store_status !== restaurant.store_status || item.stock_status !== stock) {
+        item.store_status = restaurant.store_status;
+        item.stock_status = stock;
+        changed = true;
+      }
+    }
+    if (changed) refreshControls();
+    if (detailScreen.dataset.restaurantId === String(rid)) {
+      const alert = detailScreen.querySelector(".mr-detail-alert");
+      const closed = String(restaurant.store_status || "").trim().toLowerCase() !== "open";
+      if (alert && alert.hidden !== !closed) alert.hidden = !closed;
+    }
+  }
+  async function pollAvailability() {
+    const db = window.mithaiSupabase;
+    if (availabilityBusy || document.hidden || !db || !restaurantCache.size) return;
+    availabilityBusy = true;
+    const version = availabilityVersion;
+    const city = activeCityId();
+    try {
+      const {data, error} = await db.from("patnersfoodnati").select("restaurant_id,store_status,products").in("restaurant_id", visibleRestaurantIds());
+      if (!error && version === availabilityVersion && city === activeCityId()) (data || []).forEach(applyAvailability);
+    } catch (error) { console.warn("Availability sync:", error); }
+    finally { availabilityBusy = false; }
+  }
+  function startAvailability() {
+    const db = window.mithaiSupabase;
+    if (!db || availabilityChannel || typeof db.channel !== "function") return;
+    availabilityChannel = db.channel("fn-restaurant-availability")
+      .on("postgres_changes", {event:"UPDATE", schema:"public", table:"patnersfoodnati"}, payload => {
+        availabilityVersion++;
+        if (payload.new) applyAvailability(payload.new);
+      }).subscribe(status => { if (status === "SUBSCRIBED") pollAvailability(); });
+  }
+  init().then(() => { startAvailability(); pollAvailability(); });
+  setInterval(() => { startAvailability(); pollAvailability(); }, 5000);
+  window.addEventListener("focus", pollAvailability);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) pollAvailability(); });
 
   // Refresh restaurant list when the selected delivery village changes.
   let previousVillage = document.body.dataset.village || "";
