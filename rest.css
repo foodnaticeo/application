@@ -807,13 +807,13 @@ html.fn-rest-android .fn-rest-number > span {
   -webkit-text-size-adjust:100%; text-size-adjust:100%;
 }
 
-/* Android only: compact restaurant detail top navigation. */
+
 html.fn-rest-android #mr-detail-screen .mr-detail-nav {
   top: 29px !important;
   padding-top: 0 !important;
   margin-top: 0 !important;
 }
-/* Plain availability text, independent of quantity controls. */
+
 #restaurants .foodnati-image-wrap, #mr-detail-screen .foodnati-image-wrap {position:relative;}
 #restaurants .mr-availability-label, #mr-detail-screen .mr-availability-label {
  position:absolute; left:7px; bottom:7px; z-index:31; color:#fff !important;
