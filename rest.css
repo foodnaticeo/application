@@ -9,22 +9,7 @@ html.fn-rest-android #mr-detail-screen,
 html.fn-rest-android #mr-detail-screen * {
     -webkit-tap-highlight-color: transparent !important;
 }
-#mr-detail-screen .mr-detail-hero {
-    position: relative;
-    width: 100%;
-    overflow: hidden;
-}
 
-#mr-detail-screen .mr-detail-hero img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-    filter: none !important;
-    opacity: 1 !important;
-    image-rendering: auto;
-}
 .mithai-restaurants-section {
   width: 100%;
   display: flex;
