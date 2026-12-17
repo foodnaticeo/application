@@ -1874,7 +1874,7 @@ if (spotlightVideo && spotlightSoundBtn) {
   window.addEventListener("focus", pollAvailability);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) pollAvailability(); });
 
-  // Refresh restaurant list when the selected delivery village changes.
+ 
   let previousVillage = document.body.dataset.village || "";
   const villageObserver = new MutationObserver(() => {
     const nextVillage = document.body.dataset.village || "";
