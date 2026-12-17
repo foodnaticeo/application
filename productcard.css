@@ -2439,15 +2439,7 @@ body:has(#mr-detail-screen.mr-visible:not(.mr-loading)):not(:has(.foodnati-botto
 @keyframes foodnatiNewUpNew { from {transform:translateY(100%)} to {transform:translateY(0)} }
 @keyframes foodnatiNewDownOld { from {transform:translateY(0)} to {transform:translateY(100%)} }
 @keyframes foodnatiNewDownNew { from {transform:translateY(-100%)} to {transform:translateY(0)} }
-.foodnati-image-wrap .foodnati-unavailable{
-  position: absolute !important; right: 0 !important; bottom: -1px !important;
-  width: auto !important; min-width: 0 !important;
-  height: 36px !important; min-height: 36px !important;
-  padding: 0 12px !important; border: 1.5px solid #D8D8D8 !important;
-  border-radius: 999px !important; background: #F5F5F5 !important;
-  color: #999 !important; font-size: 11px !important;
-  font-weight: 700 !important; white-space: nowrap; cursor: not-allowed;
-}
+
 
 /* FOODNATI SMALL UNAVAILABLE BUTTON - CARD ONLY */
 
@@ -2950,3 +2942,14 @@ body.foodnati-sheet-open {overflow:hidden;}
   padding: 0 !important;
   line-height: 1 !important;
 }
+/* Availability text — no button or badge */
+.foodnati-image-wrap, .foodnati-sheet-image-wrap { position: relative; }
+.foodnati-availability-label {
+  position: absolute; left: 6px; bottom: 7px; z-index: 6;
+  color: #fff; font: 900 13px/1.2 "Arial Black", Arial, sans-serif;
+  text-shadow: 0 1px 0 #bcbcbc, 0 2px 0 #888, 0 3px 0 #444, 0 4px 3px rgba(0,0,0,.85);
+  -webkit-text-stroke: .25px #fff;
+  background: none; border: 0; padding: 0;
+  pointer-events: none; white-space: nowrap;
+}
+.foodnati-sheet-image-wrap .foodnati-availability-label { left: 12px; bottom: 12px; font-size: 19px; }
