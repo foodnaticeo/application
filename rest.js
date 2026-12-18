@@ -1916,7 +1916,8 @@ if (spotlightVideo && spotlightSoundBtn) {
   });
   villageObserver.observe(document.body, { attributes: true, attributeFilter: ["data-village"] });
 
-  
+  // Location is set by the existing app bridge, sometimes after restaurant cards render.
+  // Read its shared location again without requesting location permissions.
   window.addEventListener("storage", refreshRestaurantDistances);
   window.addEventListener("focus", refreshRestaurantDistances);
   document.addEventListener("visibilitychange", () => {
