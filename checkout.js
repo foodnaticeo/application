@@ -18,6 +18,25 @@ function initFoodnatiCheckout(){
 
   if (!screen || !list) return;
 
+  // Browsing is unrestricted; orders require a supported delivery address.
+  function guardDeliveryOrder(event) {
+    if (!event.target.closest?.('#foodnatiPaySlider')) return;
+    if (window.foodnatiDeliveryAllowed?.()) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (['pointerdown','touchstart','mousedown','click','keydown'].includes(event.type)) {
+      const now = Date.now();
+      if (now - (guardDeliveryOrder.last || 0) > 1200) {
+        guardDeliveryOrder.last = now;
+        alert('Delivery is currently available in Tanuku and Attili. Please select a supported delivery address.');
+        if (typeof changeLocation === 'function') changeLocation();
+      }
+    }
+  }
+  for (const type of ['pointerdown','touchstart','mousedown','click','keydown','pointerup','touchend','mouseup']) {
+    window.addEventListener(type, guardDeliveryOrder, {capture:true, passive:false});
+  }
+
   // Checkout-only, single-step edge swipe back.
   if (!screen.dataset.fcSwipeBackBound) {
     screen.dataset.fcSwipeBackBound = '1';
@@ -821,7 +840,7 @@ if (delta < 0 && next === 0) {
     const userLon = lonRaw == null || lonRaw === '' ? NaN : Number(lonRaw);
     const restaurants = [...new Set(entries.map(e => e.restaurantId))];
     let distanceKm = 0;
-    let distanceReady = Number.isFinite(userLat) && Number.isFinite(userLon) &&
+    let distanceReady = Boolean(window.foodnatiDeliveryAllowed?.()) && Number.isFinite(userLat) && Number.isFinite(userLon) &&
       Math.abs(userLat) <= 90 && Math.abs(userLon) <= 180 && restaurants.length === 1;
     if (distanceReady) {
       const coords = restaurantCoords.get(restaurants[0]);
@@ -830,9 +849,9 @@ if (delta < 0 && next === 0) {
       distanceReady = Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
       if (distanceReady) distanceKm = haversineKm(userLat, userLon, lat, lon);
     }
-    const free = complete && subtotal >= FREE_LIMIT;
+    const free = Boolean(window.foodnatiDeliveryAllowed?.()) && complete && subtotal >= FREE_LIMIT;
     const normalFee = distanceReady ? deliveryCharge(distanceKm) : null;
-    const canPay = complete && (free || distanceReady);
+    const canPay = Boolean(window.foodnatiDeliveryAllowed?.()) && complete && (free || distanceReady);
     const fee = free ? 0 : normalFee;
     // Only one eligible coupon; auto-remove if cart falls below threshold.
     let coupon = window.foodnatiAppliedCoupon;
