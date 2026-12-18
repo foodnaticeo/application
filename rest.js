@@ -223,6 +223,7 @@
   }
 
   function restaurantDistance(restaurant) {
+    if (!window.foodnatiDeliveryAllowed?.()) return "";
     const user = selectedUserCoordinates();
     if (!user) return "";
     const rawLat = restaurant.restaurant_latitude;
