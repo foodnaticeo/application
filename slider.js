@@ -418,6 +418,12 @@ async function submit() {
       else { window.foodnatiLoginFromCheckout = false; fail('Login unavailable'); }
       return;
     }
+    if (!window.foodnatiDeliveryAllowed?.()) {
+      reset(); haptic();
+      if (typeof changeLocation === 'function') changeLocation();
+      else openHouseAddress();
+      return;
+    }
     if (!hasHouseAddress()) { reset(); syncCheckoutLogin(); return; }
     // Never ask again for name/mobile: use existing login only.
     if (!user.name || !/^[6-9]\d{9}$/.test(String(user.mobile_number || ''))) {
@@ -476,6 +482,14 @@ async function submit() {
         total_quantity:items.reduce((sum,i) => sum+i.quantity,0), total_amount:bill.final_total,
         fcm_token:orderFCMToken
       };
+      const currentLocation = locationDetails(user);
+      if (!window.foodnatiDeliveryAllowed?.() || currentLocation.latitude !== loc.latitude || currentLocation.longitude !== loc.longitude || currentLocation.address !== loc.address) {
+        overlayUI?.overlay.remove(); overlayUI = null;
+        reset();
+        if (typeof changeLocation === 'function') changeLocation();
+        else openHouseAddress();
+        return;
+      }
       const {data:orderId,error} = await db.rpc('foodnati_submit_order',{p_order:payload});
       if (error) throw error;
       if (!/^\d+$/.test(String(orderId || ''))) throw new Error('Invalid order confirmation');
