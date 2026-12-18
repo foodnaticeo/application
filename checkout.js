@@ -18,25 +18,6 @@ function initFoodnatiCheckout(){
 
   if (!screen || !list) return;
 
-  // Browsing is unrestricted; orders require a supported delivery address.
-  function guardDeliveryOrder(event) {
-    if (!event.target.closest?.('#foodnatiPaySlider')) return;
-    if (window.foodnatiDeliveryAllowed?.()) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    if (['pointerdown','touchstart','mousedown','click','keydown'].includes(event.type)) {
-      const now = Date.now();
-      if (now - (guardDeliveryOrder.last || 0) > 1200) {
-        guardDeliveryOrder.last = now;
-        alert('Delivery is currently available in Tanuku and Attili. Please select a supported delivery address.');
-        if (typeof changeLocation === 'function') changeLocation();
-      }
-    }
-  }
-  for (const type of ['pointerdown','touchstart','mousedown','click','keydown','pointerup','touchend','mouseup']) {
-    window.addEventListener(type, guardDeliveryOrder, {capture:true, passive:false});
-  }
-
   // Checkout-only, single-step edge swipe back.
   if (!screen.dataset.fcSwipeBackBound) {
     screen.dataset.fcSwipeBackBound = '1';
