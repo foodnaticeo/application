@@ -488,7 +488,31 @@ const higherPercent = hasComparison
      RESTAURANT CARD
   ============================== */
 
+  function restaurantTag(raw) {
+    if (typeof raw === "string") {
+      try { raw = JSON.parse(raw); } catch (_) { raw = null; }
+    }
+    const heading = typeof raw?.heading === "string" ? raw.heading.trim().replace(/\s+/g, " ") : "";
+    if (!heading || heading.split(" ").length > 3) return { heading: "Most Popular", color: "" };
+    const color = typeof raw.color === "string" && /^#[0-9a-f]{6}$/i.test(raw.color.trim()) ? raw.color.trim() : "";
+    return { heading, color };
+  }
+
+  function syncRestaurantTag(restaurant) {
+    const card = root.querySelector(`.mr-restaurant-box[data-restaurant-id="${Number(restaurant.restaurant_id)}"]`);
+    const ribbon = card?.querySelector(".mr-low-price-ribbon");
+    if (!ribbon) return;
+    const tag = restaurantTag(restaurant.tag);
+    if (ribbon.textContent.trim() !== tag.heading) ribbon.textContent = tag.heading;
+    if ((ribbon.dataset.tagColor || "") !== tag.color) {
+      if (tag.color) ribbon.style.setProperty("background", tag.color, "important");
+      else ribbon.style.removeProperty("background");
+      ribbon.dataset.tagColor = tag.color;
+    }
+  }
+
   function restaurantHTML(restaurant, products) {
+    const tag = restaurantTag(restaurant.tag);
     const rid = Number(restaurant.restaurant_id);
     const meta = [];
 
@@ -536,9 +560,7 @@ return `
     data-restaurant-id="${rid}"
   >
 
-    <div class="mr-low-price-ribbon">
-      Most Popular
-    </div>
+    <div class="mr-low-price-ribbon" data-tag-color="${esc(tag.color)}"${tag.color ? ` style="background:${esc(tag.color)} !important"` : ""}>${esc(tag.heading)}</div>
 
     <img
       class="mr-lowest-stamp"
@@ -1437,6 +1459,7 @@ const { data: restaurants, error } = await db
     delivery_time,
     cuisines,
     store_status,
+    tag,
     products
   `)
   .in("restaurant_id", visibleRestaurantIds());
@@ -1830,6 +1853,10 @@ if (spotlightVideo && spotlightSoundBtn) {
       try { assigned = JSON.parse(assigned); } catch (_) { assigned = null; }
     }
     const stocks = Array.isArray(assigned) ? new Map(assigned.filter(Boolean).map(p => [Number(p.product_id), p.stock_status])) : null;
+    if (Object.prototype.hasOwnProperty.call(row, "tag")) {
+      restaurant.tag = row.tag;
+      syncRestaurantTag(restaurant);
+    }
     if (row.store_status !== undefined) restaurant.store_status = row.store_status;
     if (Array.isArray(assigned)) restaurant.products = assigned;
     let changed = false;
@@ -1856,7 +1883,7 @@ if (spotlightVideo && spotlightSoundBtn) {
     const version = availabilityVersion;
     const city = activeCityId();
     try {
-      const {data, error} = await db.from("patnersfoodnati").select("restaurant_id,store_status,products").in("restaurant_id", visibleRestaurantIds());
+      const {data, error} = await db.from("patnersfoodnati").select("restaurant_id,store_status,products,tag").in("restaurant_id", visibleRestaurantIds());
       if (!error && version === availabilityVersion && city === activeCityId()) (data || []).forEach(applyAvailability);
     } catch (error) { console.warn("Availability sync:", error); }
     finally { availabilityBusy = false; }
