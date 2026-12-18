@@ -1540,7 +1540,7 @@ const { data: restaurants, error } = await db
 
     productCache.clear();
 
-    const html = prepared.map(({ restaurant, assigned }) => {
+    const restaurantCards = prepared.map(({ restaurant, assigned }) => {
       const products = assigned
         .filter(p => catalogMap.has(Number(p.product_id)))
         .map(p => ({
@@ -1563,7 +1563,7 @@ const { data: restaurants, error } = await db
       }
 
 return restaurantHTML(restaurant, products);
-}).join("");
+});
 
 
 const bannerHTML = prepared.length >= 1
@@ -1682,7 +1682,7 @@ const bannerHTML = prepared.length >= 1
   `
   : "";
 
-root.innerHTML = html ? html + bannerHTML : `
+root.innerHTML = restaurantCards.length ? restaurantCards.slice(0, 2).join("") + bannerHTML + restaurantCards.slice(2).join("") : `
   <div class="mr-message">
     No restaurants available.
   </div>
