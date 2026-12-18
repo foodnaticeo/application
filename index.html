@@ -1022,7 +1022,7 @@ input, textarea, [contenteditable="true"] {
 
 <style>
 /* Wait for the native selected pin before showing either delivery screen. */
-body:not(.mithai-location-confirmed) #mithaiHomeTab { visibility: hidden; }
+
 /* Outside Tanuku: normal document flow, no fixed height or z-index. */
 .mithai-outside-area { background: #fff; padding-bottom: 0; }
 .mithai-outside-area #mithaiHomeTab { display: block; }
@@ -1260,7 +1260,7 @@ body.foodnati-restaurant-detail-open #foodnatiFloatingCart {
 </style>
 </head>
 
-<body>
+<body data-village="tanuku" data-delivery-village="">
 
 <script>
 /* Tanuku delivery polygon; coordinates in [latitude, longitude] order. */
@@ -1544,33 +1544,22 @@ window.addEventListener('pageshow', mithaiSyncOutsideVideo);
 window.addEventListener('focus', mithaiSyncOutsideVideo);
 document.addEventListener('resume', mithaiSyncOutsideVideo);
 function mithaiCheckDeliveryArea(location) {
-  if (location?.latitude == null || location?.longitude == null) return;
-  const lat = Number(location.latitude), lon = Number(location.longitude);
-  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
-  const insideTanuku = mithaiInsideTanuku(lat, lon);
-  const insideAttili = mithaiInsidePolygon(lat, lon, CEZOO_ATTILI_DELIVERY_AREA);
-  const village = insideAttili ? 'attili' : insideTanuku ? 'tanuku' : '';
-  const outside = !village;
-  if (village) document.body.dataset.village = village;
-  else delete document.body.dataset.village;
-  // Only the confirmed coordinate controls this screen; never use an address or stale label.
-  document.body.classList.toggle('mithai-outside-area', outside);
+  const village = foodnatiDeliveryVillage(location);
+  document.body.dataset.deliveryVillage = village;
+  document.body.dataset.village = village || 'tanuku';
+  document.body.classList.remove('mithai-outside-area');
   document.body.classList.add('mithai-location-confirmed');
-  const video = document.getElementById('mithaiOutsideVideo');
-  if (outside) {
-    const home = document.getElementById('mithaiHomeTab');
-    if (home) home.hidden = false;
-    window.scrollTo(0, 0);
-    mithaiSyncOutsideVideo();
-  } else {
-    const activeTab = document.body.dataset.mithaiTab || 'home';
-    for (const [name, id] of Object.entries({home:'mithaiHomeTab', explore:'mithaiExploreTab', ratings:'mithaiRatingsTab'})) {
-      const page = document.getElementById(id);
-      if (page) page.hidden = name !== activeTab;
-    }
-    if (video) video.pause();
-  }
+  const notice = document.getElementById('fnBrowseNotice');
+  if (notice) notice.hidden = Boolean(village);
 }
+function foodnatiDeliveryVillage(location) {
+  if (location?.latitude == null || location?.longitude == null || location.latitude === '' || location.longitude === '') return '';
+  const lat = Number(location.latitude), lon = Number(location.longitude);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return '';
+  return mithaiInsidePolygon(lat, lon, CEZOO_ATTILI_DELIVERY_AREA) ? 'attili' : mithaiInsideTanuku(lat, lon) ? 'tanuku' : '';
+}
+window.foodnatiDeliveryAllowed = () => Boolean(foodnatiDeliveryVillage(window.APP_LOCATION));
+
 </script>
 <!-- =============== HOME PAGE: EXISTING CONTENT START =============== -->
 <main id="mithaiHomeTab" class="mithai-tab-page">
@@ -1632,49 +1621,6 @@ function mithaiCheckDeliveryArea(location) {
 </header>
 
 <!-- OUTSIDE TANUKU ONLY: keep deli.mp4 beside index.html -->
-<section id="mithaiOutsideVideoSection" aria-label="Delivery area information">
-    
-    
-<div class="mithai-outside-heading">
-  <h2>Super Soon! 😊</h2>
-  <p>To Your Doorstep</p>
-</div>
-
-
-
-  <img
-    id="mithaiOutsideImage"
-    src="mithai-local://images/off.webp"
-    alt="Foodnati"
-  >
-  
-  
-
-
-<div class="mithai-diamonds">
-  ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆
-</div>
-<link rel="stylesheet"
- href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-
-<div class="mithai-follow">
-  <p>Follow Us for More Updates</p>
-
-  <div class="mithai-socials">
-    <a href="YOUR_INSTAGRAM_LINK" target="_blank" aria-label="Instagram">
-      <i class="fa-brands fa-instagram"></i>
-    </a>
-
-    <a href="YOUR_YOUTUBE_LINK" target="_blank" aria-label="YouTube">
-      <i class="fa-brands fa-youtube"></i>
-    </a>
-
-    <a href="YOUR_FACEBOOK_LINK" target="_blank" aria-label="Facebook">
-      <i class="fa-brands fa-facebook"></i>
-    </a>
-  </div>
-</div>
-
 <style>
 .mithai-follow {
   text-align: center;
@@ -2170,11 +2116,8 @@ body[data-village="attili"] #mithaiHomeTab > .mithai-search-section::before {
     transform: translate(3px, 5px);
 }
 </style>
+<div id="fnBrowseNotice" style="padding:8px 16px;font-size:12px;color:#555;background:#fff">Browsing Tanuku restaurants. Delivery available in Tanuku and Attili. <button type="button" onclick="changeLocation()" style="border:0;background:none;color:#087f5b;font-weight:700">Change location</button></div>
 
-
-
-
-</section>
 
 
 <!-- ============================
@@ -2990,7 +2933,7 @@ body[data-village="attili"] #mithaiHomeTab > .mithai-search-section::before {
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="login.js?v=20261206-recaptcha-fix1"></script>
 <script src="profilepage.js?v=1"></script>
-<script src="rest.js?v=20261130-shimmer5"></script>
+<script src="rest.js?v=20261218-worldwide"></script>
 
 <script src="help.js?v=8"></script>
 <script>
@@ -4123,7 +4066,7 @@ if (!isHomeActive() || zone !== activeZone()) {
  <script src="copoun.js"></script>
  <script src="product.js?v=20261130-fixed-layer-2"></script>
 
-<script src="checkout.js?v=20261205-8"></script>
+<script src="checkout.js?v=20261218-worldwide"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   const cards = document.querySelectorAll(
