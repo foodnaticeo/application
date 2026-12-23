@@ -4122,7 +4122,13 @@ document.addEventListener("DOMContentLoaded", function () {
   "use strict";
   const STORAGE = "foodnati_city_carts_index_v1";
   const LEGACY = "foodnati_cart_quantities_v1";
-  const RESTAURANT_CITY = {1:"tanuku",2:"attili"};
+  const RESTAURANT_CITY = {
+  1: "tanuku",
+  2: "attili",
+  13: "tanuku",
+  14: "tanuku",
+  15: "tanuku"
+};
   const CITIES = ["tanuku","attili"];
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(STORAGE) || "{}"); }
