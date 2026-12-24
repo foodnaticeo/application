@@ -192,15 +192,15 @@
       async function next() {
         if (busy || offset >= products.length || !row.isConnected) return;
         busy = true;
-        const host = row.closest('.mr-restaurant-box');
-        host.insertAdjacentHTML('beforeend',batchSpinner());
-        const loader = host.lastElementChild;
+        row.insertAdjacentHTML('beforeend',batchSpinner());
+        const loader = row.lastElementChild;
+        if (offset === 0) loader.classList.add('mr-home-first-loader');
         loader.classList.add('mr-home-batch-loader');
         row.classList.add('mr-home-batch-pending');
         try {
           const batch = await hydrateProducts(products.slice(offset,offset+PAGE_SIZE));
           if (!row.isConnected) return;
-          row.insertAdjacentHTML('beforeend',batch.map(productHTML).join(''));
+          loader.insertAdjacentHTML('beforebegin',batch.map(productHTML).join(''));
           offset += batch.length;
           refreshControls();
         } catch(e) { console.warn('Restaurant batch:',e); }
