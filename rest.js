@@ -182,7 +182,7 @@
     return items;
   }
   function batchSpinner() {
-    return '<div class="mr-batch-loader" role="status" aria-label="Loading"><span></span></div>';
+    return '<div class="mr-batch-loader" role="status" aria-label="Loading"><i class="fa-solid fa-circle-notch mr-batch-spinner-icon" aria-hidden="true"></i></div>';
   }
   function setupHomePaging() {
     root.querySelectorAll('.mr-products-scroll').forEach(row => {
@@ -192,16 +192,19 @@
       async function next() {
         if (busy || offset >= products.length || !row.isConnected) return;
         busy = true;
-        row.insertAdjacentHTML('beforeend',batchSpinner());
-        const loader = row.lastElementChild;
+        const host = row.closest('.mr-restaurant-box');
+        host.insertAdjacentHTML('beforeend',batchSpinner());
+        const loader = host.lastElementChild;
+        loader.classList.add('mr-home-batch-loader');
+        row.classList.add('mr-home-batch-pending');
         try {
           const batch = await hydrateProducts(products.slice(offset,offset+PAGE_SIZE));
           if (!row.isConnected) return;
-          loader.insertAdjacentHTML('beforebegin',batch.map(productHTML).join(''));
+          row.insertAdjacentHTML('beforeend',batch.map(productHTML).join(''));
           offset += batch.length;
           refreshControls();
         } catch(e) { console.warn('Restaurant batch:',e); }
-        finally { loader.remove(); busy = false; }
+        finally { loader.remove(); row.classList.remove('mr-home-batch-pending'); busy = false; }
       }
       if (products.length) { row.replaceChildren(); next(); }
       row.addEventListener('scroll', () => {
