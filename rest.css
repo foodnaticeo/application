@@ -823,18 +823,23 @@ html.fn-rest-android #mr-detail-screen .mr-detail-nav {
 }
 .mr-availability-label:empty, #mr-detail-screen .mr-detail-alert[hidden] {display:none !important;}
 /* Incremental restaurant loading */
-.mr-batch-loader {display:flex;align-items:center;justify-content:center;min-height:48px;width:100%;grid-column:1/-1;}
-#restaurants .mr-products-scroll > .mr-home-batch-loader {position:static;flex:0 0 38px;width:38px;min-width:38px;min-height:48px;align-self:flex-start;pointer-events:none;display:flex;align-items:center;justify-content:center;}
+.fn-menu-page-wait {display:flex;align-items:center;justify-content:center;min-height:48px;width:100%;grid-column:1/-1;}
+#restaurants .mr-products-scroll > .fn-menu-side-wait {position:static;flex:0 0 38px;width:38px;min-width:38px;min-height:48px;align-self:flex-start;pointer-events:none;display:flex;align-items:center;justify-content:center;}
 #restaurants .mr-products-scroll > .mr-home-first-loader {flex:0 0 100%;width:100%;min-height:180px;}
-.mr-batch-loader .mr-batch-spinner-icon {display:block;font-size:26px;line-height:1;color:#FFD600;background:conic-gradient(#FFD600 0deg 240deg,#fff 240deg 360deg);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 1px #d5b900);animation:mrBatchSpin .35s linear infinite;}
+.fn-menu-page-wait .fn-menu-thin-wheel {display:block;width:20px;height:20px;box-sizing:border-box;border:2px solid #fff;border-top-color:#FFD600;border-right-color:#FFD600;border-radius:50%;font-size:0;line-height:0;animation:mrBatchSpin .35s linear infinite;}
+.fn-menu-page-wait .fn-menu-thin-wheel::before {content:none;}
 @keyframes mrBatchSpin {to {transform:rotate(360deg)}}
-#mr-detail-screen .mr-detail-shimmer-grid {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;grid-column:1/-1;}
+#mr-detail-screen .mr-detail-shimmer-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;grid-column:1/-1;}
 #mr-detail-screen .mr-detail-product-shimmer {padding:8px;box-sizing:border-box;border:1px solid #eee;border-radius:12px;background:#fff;min-width:0;}
-#mr-detail-screen .mr-dp-shimmer-image {width:100%;aspect-ratio:1;height:auto!important;border-radius:10px;margin-bottom:10px;}
+#mr-detail-screen .mr-dp-shimmer-image {width:100%;aspect-ratio:1;height:auto;border-radius:10px;margin-bottom:10px;}
 #mr-detail-screen .mr-dp-shimmer-line {height:11px;width:90%;border-radius:5px;margin:7px 0;}
 #mr-detail-screen .mr-dp-shimmer-line.short {width:55%;}
 #mr-detail-screen .mr-dp-shimmer-line.price {width:35%;height:17px;}
 #mr-detail-screen .mr-detail-products-sentinel {min-height:2px;}
 
 /* Home side spinner: vertically centered alongside the product image. */
-#restaurants .mr-products-scroll > .mr-home-batch-loader:not(.mr-home-first-loader) {height:var(--mr-home-image-height, 120px);min-height:0;margin:0;padding:0;}
+#restaurants .mr-products-scroll > .fn-menu-side-wait:not(.mr-home-first-loader) {height:var(--mr-home-image-height, 120px);min-height:0;margin:0;padding:0;}
+
+#restaurants .mr-products-scroll > .fn-menu-first-skeleton {display:flex;gap:9px;flex:0 0 100%;width:100%;overflow:hidden;pointer-events:none;}
+#restaurants .fn-menu-skeleton-card {flex:0 0 calc((100% - 18px) / 2.3);min-width:0;box-sizing:border-box;padding:5px;border:1px solid #eee;border-radius:12px;background:#fff;}
+@media(min-width:700px){#restaurants .fn-menu-skeleton-card {flex-basis:calc((100% - 27px) / 4);}}
