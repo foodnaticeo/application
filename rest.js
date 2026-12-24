@@ -182,7 +182,7 @@
     return items;
   }
   function batchSpinner() {
-    return '<div class="mr-batch-loader" role="status" aria-label="Loading"><i class="fa-solid fa-circle-notch mr-batch-spinner-icon" aria-hidden="true"></i></div>';
+    return '<div class="fn-menu-page-wait" role="status" aria-label="Loading"><i class="fa-solid fa-circle-notch fn-menu-thin-wheel" aria-hidden="true"></i></div>';
   }
   function setupHomePaging() {
     root.querySelectorAll('.mr-products-scroll').forEach(row => {
@@ -192,10 +192,9 @@
       async function next() {
         if (busy || offset >= products.length || !row.isConnected) return;
         busy = true;
-        row.insertAdjacentHTML('beforeend',batchSpinner());
+        row.insertAdjacentHTML('beforeend', offset === 0 ? `<div class="fn-menu-first-skeleton" aria-hidden="true">${Array.from({length: Math.min(PAGE_SIZE, products.length)}, () => `<div class="fn-menu-skeleton-card"><div class="mr-loading-shimmer mr-loading-image"></div><div class="mr-loading-shimmer mr-loading-line short"></div><div class="mr-loading-shimmer mr-loading-line"></div><div class="mr-loading-shimmer mr-loading-line short"></div><div class="mr-loading-shimmer mr-loading-line"></div><div class="mr-loading-shimmer mr-loading-line"></div></div>`).join('')}</div>` : batchSpinner());
         const loader = row.lastElementChild;
-        if (offset === 0) loader.classList.add('mr-home-first-loader');
-        loader.classList.add('mr-home-batch-loader');
+        if (offset > 0) loader.classList.add('fn-menu-side-wait');
         const imageWrap = row.querySelector('.foodnati-item-card .foodnati-image-wrap');
         if (imageWrap) {
           const height = imageWrap.getBoundingClientRect().height;
@@ -345,7 +344,7 @@
         <div class="mr-loading-shimmer mr-loading-price"></div>
 
         <div class="mr-loading-products">
-          ${Array.from({ length: 4 }, () => `
+          ${Array.from({ length: 5 }, () => `
             <div class="mr-loading-product">
               <div class="mr-loading-shimmer mr-loading-image"></div>
               <div class="mr-loading-shimmer mr-loading-line"></div>
