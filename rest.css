@@ -843,3 +843,12 @@ html.fn-rest-android #mr-detail-screen .mr-detail-nav {
 #restaurants .mr-products-scroll > .fn-menu-first-skeleton {display:flex;gap:9px;flex:0 0 100%;width:100%;overflow:hidden;pointer-events:none;}
 #restaurants .fn-menu-skeleton-card {flex:0 0 calc((100% - 18px) / 2.3);min-width:0;box-sizing:border-box;padding:5px;border:1px solid #eee;border-radius:12px;background:#fff;}
 @media(min-width:700px){#restaurants .fn-menu-skeleton-card {flex-basis:calc((100% - 27px) / 4);}}
+
+/* Keep the opening animation outside the scrolling menu layout. */
+#mr-detail-screen > .mr-menu-loading {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  margin: 0; z-index: 1100; overflow: hidden;
+  background: #fff; display: flex; align-items: center; justify-content: center;
+}
+#mr-detail-screen:not(.mr-loading) > .mr-menu-loading { display: none; }
+#mr-detail-screen.mr-loading { overflow: hidden; }
