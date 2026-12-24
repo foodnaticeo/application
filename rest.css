@@ -1,8 +1,4 @@
 
-/* =========================================
-   METHAI EXPLORE RESTAURANTS - COMPACT
-========================================= */
-/* Android - Remove black tap highlight */
 html.fn-rest-android #restaurants,
 html.fn-rest-android #restaurants *,
 html.fn-rest-android #mr-detail-screen,
@@ -822,3 +818,15 @@ html.fn-rest-android #mr-detail-screen .mr-detail-nav {
  padding:0; margin:0; pointer-events:none; animation:none !important; transition:none !important;
 }
 .mr-availability-label:empty, #mr-detail-screen .mr-detail-alert[hidden] {display:none !important;}
+/* Incremental restaurant loading */
+.mr-batch-loader {display:flex;align-items:center;justify-content:center;min-height:48px;width:100%;grid-column:1/-1;}
+.mr-products-scroll > .mr-batch-loader {flex:0 0 54px;width:54px;align-self:stretch;}
+.mr-batch-loader > span {display:block;width:25px;height:25px;box-sizing:border-box;border:3px solid #fff;border-top-color:#FFD600;border-right-color:#FFD600;border-radius:50%;animation:mrBatchSpin .35s linear infinite;}
+@keyframes mrBatchSpin {to {transform:rotate(360deg)}}
+#mr-detail-screen .mr-detail-shimmer-grid {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;grid-column:1/-1;}
+#mr-detail-screen .mr-detail-product-shimmer {padding:8px;box-sizing:border-box;border:1px solid #eee;border-radius:12px;background:#fff;min-width:0;}
+#mr-detail-screen .mr-dp-shimmer-image {width:100%;aspect-ratio:1;height:auto!important;border-radius:10px;margin-bottom:10px;}
+#mr-detail-screen .mr-dp-shimmer-line {height:11px;width:90%;border-radius:5px;margin:7px 0;}
+#mr-detail-screen .mr-dp-shimmer-line.short {width:55%;}
+#mr-detail-screen .mr-dp-shimmer-line.price {width:35%;height:17px;}
+#mr-detail-screen .mr-detail-products-sentinel {min-height:2px;}
