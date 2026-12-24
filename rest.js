@@ -161,6 +161,55 @@
   }
   const productCache = new Map();
   const restaurantCache = new Map();
+  const hydratedCatalog = new Map();
+  const pendingCatalog = new Map();
+  const PAGE_SIZE = 5;
+  async function hydrateProducts(items) {
+    const ids = [...new Set(items.map(p => Number(p.id)))];
+    const missing = ids.filter(id => !hydratedCatalog.has(id) && !pendingCatalog.has(id));
+    if (missing.length) {
+      const task = (async () => {
+        const {data,error} = await window.mithaiSupabase.from("foodnati")
+          .select("id,image1,quantity").in("id",missing);
+        if (error) throw error;
+        for (const row of data || []) hydratedCatalog.set(Number(row.id),row);
+      })();
+      missing.forEach(id => pendingCatalog.set(id,task));
+      task.finally(() => missing.forEach(id => pendingCatalog.delete(id))).catch(() => {});
+    }
+    await Promise.all([...new Set(ids.map(id => pendingCatalog.get(id)).filter(Boolean))]);
+    items.forEach(item => Object.assign(item, hydratedCatalog.get(Number(item.id)) || {}));
+    return items;
+  }
+  function batchSpinner() {
+    return '<div class="mr-batch-loader" role="status" aria-label="Loading"><span></span></div>';
+  }
+  function setupHomePaging() {
+    root.querySelectorAll('.mr-products-scroll').forEach(row => {
+      const rid = Number(row.closest('[data-restaurant-id]').dataset.restaurantId);
+      const products = [...productCache.values()].filter(p => Number(p.restaurant_id) === rid);
+      let offset = 0, busy = false;
+      async function next() {
+        if (busy || offset >= products.length || !row.isConnected) return;
+        busy = true;
+        row.insertAdjacentHTML('beforeend',batchSpinner());
+        const loader = row.lastElementChild;
+        try {
+          const batch = await hydrateProducts(products.slice(offset,offset+PAGE_SIZE));
+          if (!row.isConnected) return;
+          loader.insertAdjacentHTML('beforebegin',batch.map(productHTML).join(''));
+          offset += batch.length;
+          refreshControls();
+        } catch(e) { console.warn('Restaurant batch:',e); }
+        finally { loader.remove(); busy = false; }
+      }
+      if (products.length) { row.replaceChildren(); next(); }
+      row.addEventListener('scroll', () => {
+        if (row.scrollWidth-row.clientWidth-row.scrollLeft < 90) next();
+      }, {passive:true});
+    });
+  }
+
 
   /* ==============================
      HELPERS
@@ -594,7 +643,7 @@ return `
 
         <div class="mr-products-scroll">
           ${products.length
-            ? products.map(productHTML).join("")
+            ? ""
             : `<div class="mr-message">No products available</div>`
           }
         </div>
@@ -824,7 +873,7 @@ let detailProductsAbort = new AbortController();
   const allProducts = [...productCache.values()]
     .filter(p => Number(p.restaurant_id) === rid);
 
-  const BATCH_SIZE = 6;
+  const BATCH_SIZE = 5;
   let visibleCount = 0;
   let loading = false;
   let observer = null;
@@ -891,10 +940,13 @@ let detailProductsAbort = new AbortController();
     document.head.appendChild(style);
   }
 
-  function shimmerHTML() {
-    return Array.from({ length: BATCH_SIZE }, () => `
+  function shimmerHTML(count = BATCH_SIZE) {
+    return Array.from({ length: count }, () => `
       <div class="mr-detail-product-shimmer" aria-hidden="true">
         <div class="mr-dp-shimmer-image"></div>
+        <div class="mr-dp-shimmer-line"></div>
+        <div class="mr-dp-shimmer-line short"></div>
+        <div class="mr-dp-shimmer-line price"></div>
         <div class="mr-dp-shimmer-line"></div>
         <div class="mr-dp-shimmer-line short"></div>
       </div>
@@ -907,51 +959,34 @@ let detailProductsAbort = new AbortController();
     'class="foodnati-item-card mr-detail-product-card"'
   );
 }
-  function loadMore() {
-    if (loading || !detailScreen.isConnected ||
-        !detailScreen.classList.contains("mr-visible")) return;
-
+  async function loadMore() {
+    if (loading || !grid.isConnected || !detailScreen.classList.contains("mr-visible")) return;
     const products = filteredProducts();
-
-    if (visibleCount >= products.length) {
-      sentinel.style.display = "none";
-      return;
-    }
-
+    if (visibleCount >= products.length) { sentinel.style.display = "none"; return; }
     loading = true;
     const currentToken = token;
     const batch = products.slice(visibleCount, visibleCount + BATCH_SIZE);
-
     const shimmer = document.createElement("div");
     shimmer.className = "mr-detail-shimmer-grid";
-    shimmer.innerHTML = shimmerHTML();
+    shimmer.innerHTML = visibleCount === 0 ? shimmerHTML(batch.length) : batchSpinner();
     grid.appendChild(shimmer);
-
-  setTimeout(() => {
-  if (currentToken !== token ||
-      !detailScreen.classList.contains("mr-visible")) {
-    shimmer.remove();
-    return;
-  }
-
-  shimmer.remove();
-
-      grid.insertAdjacentHTML(
-        "beforeend",
-        batch.map(cardHTML).join("")
-      );
-
-      grid.style.minHeight = "";
+    try {
+      await hydrateProducts(batch);
+      if (currentToken !== token || !grid.isConnected) return;
+      shimmer.remove();
+      grid.insertAdjacentHTML("beforeend",batch.map(cardHTML).join(""));
       visibleCount += batch.length;
-      loading = false;
-
-      sentinel.style.display =
-        visibleCount < products.length ? "block" : "none";
-
-      if (visibleCount < products.length) {
-        requestAnimationFrame(() => observer?.observe(sentinel));
+      refreshControls();
+    } catch(e) { console.warn("Detail batch:",e); }
+    finally {
+      shimmer.remove();
+      if (currentToken === token && grid.isConnected) {
+        grid.style.minHeight = "";
+        loading = false;
+        sentinel.style.display = visibleCount < products.length ? "block" : "none";
+        if (visibleCount < products.length) observer?.observe(sentinel);
       }
-    }, 450);
+    }
   }
 
   function resetProducts() {
@@ -984,9 +1019,10 @@ let detailProductsAbort = new AbortController();
     }
   }, {
     root: detailScreen,
-    rootMargin: "0px 0px 250px 0px"
+    rootMargin: "0px 0px 0px 0px"
   });
 
+  detailProductsAbort.signal.addEventListener("abort", () => { token++; observer?.disconnect(); }, {once:true});
   [vegBtn, nonvegBtn, priceBtn].forEach(btn => {
     btn?.addEventListener("click", () => {
       // Existing toggle listener updates aria-pressed first.
@@ -1069,7 +1105,7 @@ grid.addEventListener("keydown", event => {
 
   // Navigate without rebuilding existing cards/images: prevents image blinking.
   let menuJumpSequence = 0;
-  detailScreen.fnJumpToMenuProduct = function (pid) {
+  detailScreen.fnJumpToMenuProduct = async function (pid) {
     const index = allProducts.findIndex(p => Number(p.id) === Number(pid));
     if (index < 0) return;
     const jumpSequence = ++menuJumpSequence;
@@ -1099,9 +1135,17 @@ grid.addEventListener("keydown", event => {
     observer?.disconnect();
     const requiredCount = Math.min(allProducts.length, Math.max(BATCH_SIZE, index + 1));
     if (visibleCount < requiredCount) {
-      grid.insertAdjacentHTML("beforeend", allProducts
-        .slice(visibleCount, requiredCount).map(cardHTML).join(""));
-      visibleCount = requiredCount;
+      const jumpToken = token;
+      loading = true;
+      try {
+        while (visibleCount < requiredCount) {
+          const batch = await hydrateProducts(allProducts.slice(visibleCount, Math.min(requiredCount,visibleCount+BATCH_SIZE)));
+          if (jumpToken !== token || !grid.isConnected || jumpSequence !== menuJumpSequence) return;
+          grid.insertAdjacentHTML("beforeend",batch.map(cardHTML).join(""));
+          visibleCount += batch.length;
+        }
+      } catch(e) { console.warn("Menu jump:",e); return; }
+      finally { if (jumpToken === token) loading = false; }
     }
     sentinel.style.display = visibleCount < allProducts.length ? "block" : "none";
     if (visibleCount < allProducts.length) {
@@ -1523,8 +1567,6 @@ const { data: restaurants, error } = await db
         .select(`
           id,
           product_name,
-          image1,
-          quantity,
           category,
           veg_or_nonveg
         `)
@@ -1689,6 +1731,7 @@ root.innerHTML = restaurantCards.length ? restaurantCards.slice(0, 2).join("") +
   </div>
 `;
 
+setupHomePaging();
 refreshControls();
 
 /* SPOTLIGHT VIDEO CONTROLS */
