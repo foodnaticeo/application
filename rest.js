@@ -196,6 +196,11 @@
         const loader = row.lastElementChild;
         if (offset === 0) loader.classList.add('mr-home-first-loader');
         loader.classList.add('mr-home-batch-loader');
+        const imageWrap = row.querySelector('.foodnati-item-card .foodnati-image-wrap');
+        if (imageWrap) {
+          const height = imageWrap.getBoundingClientRect().height;
+          if (height > 0) loader.style.setProperty('--mr-home-image-height', `${height}px`);
+        }
         row.classList.add('mr-home-batch-pending');
         try {
           const batch = await hydrateProducts(products.slice(offset,offset+PAGE_SIZE));
