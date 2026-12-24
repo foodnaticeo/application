@@ -1379,7 +1379,7 @@ function updateStickyGap() {
 }
 
 detailScreen.addEventListener("scroll", updateStickyGap, {
-  passive: true
+  passive: true, signal: detailProductsAbort.signal
 });
 
 updateStickyGap();
@@ -1423,6 +1423,7 @@ initDetailProducts(restaurant);
       }
     });
     detailTimer = setTimeout(() => {
+      detailScreen.querySelector(".mr-menu-loading")?.remove();
       detailScreen.classList.remove("mr-loading");
       document.dispatchEvent(new Event("foodnati:restaurant-menu-ready"));
     }, 850);
