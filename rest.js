@@ -3,7 +3,7 @@
   "use strict";
 
   /* Village city_id -> restaurant mapping (editable) */
- const RESTAURANT_CITY_MAP = { 1: 1, 2: 2, 13: 1, 14: 1,15:1,1:16 };
+ const RESTAURANT_CITY_MAP = { 1: 1, 2: 2, 13: 1, 14: 1,15:1,16:1 };
   const VILLAGE_CITY_IDS = {
     tanuku: 1, attili: 2
   };
