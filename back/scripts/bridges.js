@@ -193,7 +193,94 @@
 
         });
     }
+let deviceToken = "";
 
+function receiveDeviceToken(value) {
+
+    const token = String(
+        typeof value === "object" && value !== null
+            ? value.fcm_token || value.token || ""
+            : value || ""
+    ).trim();
+
+    if (!token || token === "null" || token === "undefined") {
+        return;
+    }
+
+    deviceToken = token;
+
+    window.FOODNATI_FCM_TOKEN = token;
+    window.FOODNATI_DEVICE_TOKEN = token;
+window.foodnatiFCMToken = token;
+window.foodnatiDeviceToken = token;
+    try {
+        localStorage.setItem("foodnati_fcm_token", token);
+    } catch (_) {}
+
+    window.dispatchEvent(
+        new CustomEvent("foodnati:token-ready", {
+            detail: {
+                token: token,
+                fcm_token: token,
+                platform: isAndroid ? "android" : "ios"
+            }
+        })
+    );
+}
+
+window.foodnatiReceiveFCMToken = receiveDeviceToken;
+window.onFoodnatiFCMToken = receiveDeviceToken;
+window.onFoodnatiDeviceToken = receiveDeviceToken;
+
+window.foodnatiGetFCMToken = function () {
+    return window.foodnatiFCMToken ||
+           window.foodnatiDeviceToken ||
+           deviceToken ||
+           null;
+};
+
+function requestDeviceToken() {
+
+    try {
+
+        if (isAndroid) {
+
+            if (typeof androidBridge.requestFCMToken === "function") {
+                androidBridge.requestFCMToken();
+            } else if (
+                typeof androidBridge.getFCMToken === "function"
+            ) {
+                const token = androidBridge.getFCMToken();
+
+                if (token) receiveDeviceToken(token);
+            }
+
+        } else if (isIOS) {
+
+            const handler =
+                iosHandlers.requestFCMToken ||
+                iosHandlers.getFCMToken;
+
+            handler?.postMessage("get");
+
+        }
+
+    } catch (_) {}
+}
+
+window.foodnatiRequestFCMToken = requestDeviceToken;
+
+window.addEventListener("pageshow", requestDeviceToken);
+
+document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) requestDeviceToken();
+});
+
+requestDeviceToken();
+
+setTimeout(requestDeviceToken, 1000);
+setTimeout(requestDeviceToken, 3000);
+setTimeout(requestDeviceToken, 5000);
     window.FoodnatiBridge = {
 
         isAndroid,
