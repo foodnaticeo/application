@@ -1431,21 +1431,7 @@ if (delta < 0 && next === 0) {
           veg_or_nonveg:product.veg_or_nonveg || '',gst_percentage:Number(product.gst_percentage)||0,
           unit_price:price,quantity:item.quantity,line_total:Number((price*item.quantity).toFixed(2))};
       });
-      const orderFCMToken = await new Promise(resolve => {
-        const readToken = () => window.foodnatiGetFCMToken?.() || window.foodnatiFCMToken || window.foodnatiDeviceToken || null;
-        const existing = readToken();
-        if (existing || !window.FoodnatiBridge?.isNativeApp) { resolve(existing); return; }
-        let timer;
-        function finish() {
-          clearTimeout(timer);
-          window.removeEventListener("foodnati:token-ready", finish);
-          resolve(readToken());
-        }
-        window.addEventListener("foodnati:token-ready", finish);
-        timer = setTimeout(finish, 5000);
-        window.foodnatiRequestFCMToken?.();
-        if (readToken()) finish();
-      });
+      const orderFCMToken = window.foodnatiGetFCMToken?.() || window.foodnatiFCMToken || window.foodnatiDeviceToken || null;
       console.info("[Foodnati FCM] Order token available:", !!orderFCMToken);
       const payload = {
         customer_name:user.name, mobile_number:String(user.mobile_number), delivery_location:loc,
