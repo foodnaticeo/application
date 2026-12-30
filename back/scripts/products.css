@@ -1,0 +1,1617 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800;900&display=swap');
+
+#foodnatiProducts {
+    width: 100%;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 12px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+}
+
+#foodnatiProducts::-webkit-scrollbar {
+    display: none;
+}
+
+#foodnatiProducts .foodnati-item-card {
+    width: 150px;
+    flex: 0 0 150px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    font-family: 'Nunito Sans', Arial, sans-serif;
+}
+
+#foodnatiProducts .foodnati-image-wrap {
+    position: relative;
+    width: 100%;
+    background: #edf2ee;
+    border-radius: 14px;
+    overflow: visible;
+}
+
+#foodnatiProducts .foodnati-item-image {
+    display: block;
+    width: 100%;
+    height: 132px;
+    object-fit: cover;
+    border-radius: 14px 14px 0 0;
+    opacity: 0;
+}
+
+#foodnatiProducts .foodnati-item-image.foodnati-image-ready {
+    opacity: 1;
+}
+
+#foodnatiProducts .foodnati-image-bottom {
+    width: 100%;
+    height: 35px;
+    min-height: 35px;
+    background: #edf2ee;
+    border-radius: 0 0 14px 14px;
+    padding: 4px 66px 4px 9px;
+    display: flex;
+    align-items: center;
+    border: 1px solid #e2e7e3;
+    border-top: none;
+}
+
+#foodnatiProducts .foodnati-item-meta {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+#foodnatiProducts .foodnati-item-serving,
+#foodnatiProducts .foodnati-item-time {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: #626762;
+    font-family: 'Nunito Sans', Arial, sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1.15;
+    white-space: nowrap;
+}
+
+#foodnatiProducts .foodnati-item-quantity,
+#foodnatiProducts .foodnati-item-time span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#foodnatiProducts .foodnati-item-time[hidden] {
+    display: none;
+}
+
+#foodnatiProducts .foodnati-item-time svg {
+    width: 9px;
+    height: 9px;
+    min-width: 9px;
+    flex: 0 0 9px;
+    display: block;
+    color: var(--foodnati-time-color, #168447);
+}
+
+#foodnatiProducts .foodnati-veg-icon,
+#foodnatiProducts .foodnati-nonveg-icon {
+    box-sizing: border-box;
+    width: 9px;
+    height: 9px;
+    min-width: 9px;
+    flex: 0 0 9px;
+    border: 1px solid currentColor;
+    border-radius: 1.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#foodnatiProducts .foodnati-veg-icon {
+    color: #34894b;
+}
+
+#foodnatiProducts .foodnati-nonveg-icon {
+    color: #b52b2b;
+}
+
+#foodnatiProducts .foodnati-veg-icon::after,
+#foodnatiProducts .foodnati-nonveg-icon::after {
+    content: "";
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+#foodnatiProducts .foodnati-add-btn {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+
+    width: 62px;
+    height: 36px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    /* Change ADD button colors here */
+    background: #e7fff2;
+    color: #e91e63;
+    -webkit-text-fill-color: #e91e63;
+
+    border: 1px solid #171717;
+    border-radius: 11px;
+
+    box-shadow: 1.5px 2px 0 #171717;
+
+    font-family: 'Nunito Sans', Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 0;
+
+    padding: 0;
+    margin: 0;
+    opacity: 1;
+
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    -webkit-tap-highlight-color: transparent;
+
+    user-select: none;
+    -webkit-user-select: none;
+
+    transition:
+        transform 0.1s ease,
+        box-shadow 0.1s ease;
+}
+
+#foodnatiProducts .foodnati-add-btn:not(:disabled):active {
+    transform: translate(1.5px, 2px);
+    box-shadow: 0 0 0 #171717;
+}
+
+#foodnatiProducts .foodnati-add-btn:disabled {
+    opacity: 1;
+    background: #e7fff2;
+    color: #e91e63;
+    -webkit-text-fill-color: #e91e63;
+    border-color: #171717;
+    box-shadow: 1.5px 2px 0 #171717;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+#foodnatiProducts .foodnati-item-content {
+    width: 100%;
+    padding: 9px 0 0;
+    background: transparent;
+}
+
+#foodnatiProducts .foodnati-item-price {
+    font-family: 'Nunito Sans', Arial, sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    color: #222222;
+    line-height: 1.2;
+    letter-spacing: 0;
+    margin-bottom: 3px;
+}
+
+#foodnatiProducts .foodnati-item-name {
+    font-family: 'Nunito Sans', Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #282828;
+    margin: 0;
+}
+
+#foodnatiProducts .foodnati-product-title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+#foodnatiProducts .foodnati-item-restaurant {
+    width: 100%;
+    font-family: 'Nunito Sans', Arial, sans-serif;
+    font-size: 10px;
+    font-weight: 500;
+    color: #858585;
+    line-height: 1.4;
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#foodnatiProducts .foodnati-skeleton-card {
+    width: 150px;
+    flex: 0 0 150px;
+}
+
+#foodnatiProducts .foodnati-skeleton-image {
+    position: relative;
+    width: 100%;
+    height: 167px;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+#foodnatiProducts .foodnati-skeleton-bottom {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 35px;
+    background: #f0f0f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 6px 5px 9px;
+}
+
+#foodnatiProducts .foodnati-skeleton-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+#foodnatiProducts .foodnati-skeleton-meta div {
+    width: 48px;
+    height: 7px;
+    border-radius: 4px;
+}
+
+#foodnatiProducts .foodnati-skeleton-add {
+    width: 62px;
+    height: 28px;
+    border-radius: 9px;
+}
+
+#foodnatiProducts .foodnati-skeleton-price {
+    width: 42px;
+    height: 13px;
+    margin-top: 10px;
+    border-radius: 4px;
+}
+
+#foodnatiProducts .foodnati-skeleton-name {
+    width: 90%;
+    height: 10px;
+    margin-top: 6px;
+    border-radius: 4px;
+}
+
+#foodnatiProducts .foodnati-skeleton-name-short {
+    width: 60%;
+    height: 10px;
+    margin-top: 5px;
+    border-radius: 4px;
+}
+
+#foodnatiProducts .foodnati-skeleton-restaurant {
+    width: 48%;
+    height: 8px;
+    margin-top: 5px;
+    border-radius: 4px;
+}
+
+#foodnatiProducts .foodnati-image-placeholder {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 132px;
+    border-radius: 14px 14px 0 0;
+    pointer-events: none;
+}
+
+#foodnatiProducts .foodnati-skeleton-image,
+#foodnatiProducts .foodnati-skeleton-meta div,
+#foodnatiProducts .foodnati-skeleton-add,
+#foodnatiProducts .foodnati-skeleton-price,
+#foodnatiProducts .foodnati-skeleton-name,
+#foodnatiProducts .foodnati-skeleton-name-short,
+#foodnatiProducts .foodnati-skeleton-restaurant,
+#foodnatiProducts .foodnati-image-placeholder {
+    background: linear-gradient(
+        90deg,
+        #eeeeee 25%,
+        #f8f8f8 50%,
+        #eeeeee 75%
+    );
+
+    background-size: 200% 100%;
+    animation: foodnatiProductShimmer 1.3s linear infinite;
+}
+
+@keyframes foodnatiProductShimmer {
+    from {
+        background-position: 200% 0;
+    }
+
+    to {
+        background-position: -200% 0;
+    }
+}
+
+#foodnatiProducts .foodnati-image-placeholder.foodnati-image-failed {
+    animation: none;
+    background: #eeeeee;
+}
+
+#foodnatiProducts .foodnati-products-loader {
+    width: 45px;
+    height: 167px;
+    flex: 0 0 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+}
+
+#foodnatiProducts .foodnati-products-spinner {
+    width: 23px;
+    height: 23px;
+    box-sizing: border-box;
+
+    /* Change spinner colors here */
+    border: 3px solid #ffffff;
+    border-top-color: #ffcf00;
+    border-bottom-color: #ffcf00;
+
+    border-radius: 50%;
+
+    animation: foodnatiProductSpin 0.25s linear infinite;
+}
+
+@keyframes foodnatiProductSpin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+#foodnatiCategoryScroll .foodnati-category {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#foodnatiCategoryScroll .foodnati-category.foodnati-category-active span {
+    color: #e91e63;
+    font-weight: 700;
+}
+
+#foodnatiProducts .foodnati-products-empty {
+    width: 100%;
+    flex: 0 0 100%;
+    padding: 35px 12px;
+    font-family: 'Nunito Sans', Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    color: #858585;
+    text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #foodnatiProducts .foodnati-skeleton-card *,
+    #foodnatiProducts .foodnati-image-placeholder,
+    #foodnatiProducts .foodnati-products-spinner {
+        animation: none;
+    }
+}#foodnatiProducts .foodnati-add-btn {
+    overflow: hidden;
+    transition:
+        transform 0.12s ease,
+        box-shadow 0.12s ease;
+}
+
+#foodnatiProducts .foodnati-add-btn:active {
+    transform: translate(1.5px, 2px);
+    box-shadow: 0 0 0 #171717;
+}
+
+#foodnatiProducts .foodnati-qty-control {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    animation: foodnatiQtyEnter 0.18s ease both;
+}
+
+#foodnatiProducts .foodnati-qty-minus,
+#foodnatiProducts .foodnati-qty-plus {
+    width: 20px;
+    height: 100%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: #e91e63;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.12s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#foodnatiProducts .foodnati-qty-minus:active,
+#foodnatiProducts .foodnati-qty-plus:active {
+    transform: scale(0.82);
+}
+
+#foodnatiProducts .foodnati-qty-number {
+    position: relative;
+    flex: 1;
+    height: 20px;
+    overflow: hidden;
+    color: #e91e63;
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 20px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+#foodnatiProducts .foodnati-qty-number span {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#foodnatiProducts .foodnati-qty-out-up {
+    animation: foodnatiQtyOutUp 0.18s ease both;
+}
+
+#foodnatiProducts .foodnati-qty-in-up {
+    animation: foodnatiQtyInUp 0.18s ease both;
+}
+
+#foodnatiProducts .foodnati-qty-out-down {
+    animation: foodnatiQtyOutDown 0.18s ease both;
+}
+
+#foodnatiProducts .foodnati-qty-in-down {
+    animation: foodnatiQtyInDown 0.18s ease both;
+}
+
+@keyframes foodnatiQtyOutUp {
+    from { transform: translateY(0); }
+    to { transform: translateY(-100%); }
+}
+
+@keyframes foodnatiQtyInUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+}
+
+@keyframes foodnatiQtyOutDown {
+    from { transform: translateY(0); }
+    to { transform: translateY(100%); }
+}
+
+@keyframes foodnatiQtyInDown {
+    from { transform: translateY(-100%); }
+    to { transform: translateY(0); }
+}
+
+@keyframes foodnatiQtyEnter {
+    from {
+        opacity: 0;
+        transform: scale(0.88);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #foodnatiProducts .foodnati-qty-control,
+    #foodnatiProducts .foodnati-qty-number span {
+        animation-duration: 0.01ms;
+    }
+}#foodnatiProducts .foodnati-add-btn {
+    overflow: hidden;
+}
+
+#foodnatiProducts .foodnati-qty-control {
+    animation: none;
+}
+
+#foodnatiProducts .foodnati-qty-minus {
+    animation: foodnatiMinusEnter 0.2s 
+        cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+#foodnatiProducts .foodnati-qty-plus {
+    animation: foodnatiPlusEnter 0.2s 
+        cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+#foodnatiProducts .foodnati-qty-number {
+    animation: foodnatiNumberEnter 0.2s 
+        cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes foodnatiMinusEnter {
+    from {
+        transform: translateX(40px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes foodnatiPlusEnter {
+    from {
+        transform: translateX(-40px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes foodnatiNumberEnter {
+    from {
+        transform: translateY(-22px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+#foodnatiProducts .foodnati-qty-exit 
+.foodnati-qty-minus {
+    animation: foodnatiMinusExit 0.2s ease both;
+}
+
+#foodnatiProducts .foodnati-qty-exit 
+.foodnati-qty-plus {
+    animation: foodnatiPlusExit 0.2s ease both;
+}
+
+#foodnatiProducts .foodnati-qty-exit 
+.foodnati-qty-number {
+    animation: foodnatiNumberExit 0.2s ease both;
+}
+
+@keyframes foodnatiMinusExit {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(40px);
+        opacity: 0;
+    }
+}
+
+@keyframes foodnatiPlusExit {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(-40px);
+        opacity: 0;
+    }
+}
+
+@keyframes foodnatiNumberExit {
+    from {
+        transform: translateY(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateY(-22px);
+        opacity: 0;
+    }
+}
+
+#foodnatiProducts .foodnati-add-text {
+    display: inline-block;
+    animation: foodnatiAddEnter 0.2s ease both;
+}
+
+#foodnatiProducts .foodnati-add-text-exit {
+    animation: foodnatiAddExit 0.15s ease both;
+}
+
+@keyframes foodnatiAddEnter {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes foodnatiAddExit {
+    from {
+        opacity: 1;
+        transform: scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #foodnatiProducts .foodnati-add-btn * {
+        animation-duration: 0.01ms;
+    }
+}/* Product Bottom Sheet */
+
+#foodnatiProductPopup,
+#foodnatiProductPopup * {
+    box-sizing: border-box;
+}
+
+#foodnatiProductPopup {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483500;
+    visibility: hidden;
+    pointer-events: none;
+    font-family: 'Nunito Sans', Arial, sans-serif;
+    transition: visibility 0s linear .3s;
+}
+
+#foodnatiProductPopup.is-open {
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: 0s;
+}
+
+#foodnatiProductPopup .foodnati-popup-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, .55);
+    opacity: 0;
+    transition: opacity .25s ease;
+}
+
+#foodnatiProductPopup.is-open .foodnati-popup-backdrop {
+    opacity: 1;
+}
+
+#foodnatiProductPopup .foodnati-popup-sheet {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-width: 520px;
+    max-height: 85dvh;
+    margin: auto;
+    padding: 0 0 calc(22px + env(safe-area-inset-bottom, 0px));
+    background: #ffffff;
+    border-radius: 26px 26px 0 0;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    transform: translateY(calc(100% + 50px));
+    transition: transform .3s cubic-bezier(.22, 1, .36, 1);
+}
+
+#foodnatiProductPopup.is-open .foodnati-popup-sheet {
+    transform: translateY(0);
+}
+
+#foodnatiProductPopup .foodnati-popup-handle {
+    display: none !important;
+}
+
+/* Down Arrow */
+
+#foodnatiProductPopup .foodnati-popup-close {
+    position: absolute;
+    top: -46px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    z-index: 10;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #222222;
+    color: #ffffff;
+    -webkit-text-fill-color: #ffffff;
+    border-radius: 50%;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+#foodnatiProductPopup .foodnati-popup-close,
+#foodnatiProductPopup .foodnati-popup-close:focus,
+#foodnatiProductPopup .foodnati-popup-close:focus-visible,
+#foodnatiProductPopup .foodnati-popup-close:active,
+#foodnatiProductPopup .foodnati-popup-close:hover {
+    outline: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+#foodnatiProductPopup .foodnati-popup-close svg {
+    width: 20px;
+    height: 20px;
+    color: #ffffff;
+    pointer-events: none;
+}
+
+/* Full Width Product Image */
+
+#foodnatiProductPopup .foodnati-popup-image-wrap {
+    position: relative;
+    width: 100%;
+    height: clamp(190px, 65vw, 310px);
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    background: #f3f3f3;
+    border-radius: 26px 26px 0 0;
+    overflow: hidden;
+}
+
+#foodnatiProductPopup .foodnati-popup-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 0;
+    opacity: 0;
+}
+
+#foodnatiProductPopup .foodnati-popup-image.is-ready {
+    opacity: 1;
+}
+
+/* Image Loading Shimmer */
+
+#foodnatiProductPopup .foodnati-popup-image-wrap.is-loading {
+    background: linear-gradient(
+        90deg,
+        #eeeeee 25%,
+        #f8f8f8 50%,
+        #eeeeee 75%
+    );
+    background-size: 200% 100%;
+    animation: foodnatiPopupShimmer 1.3s linear infinite;
+}
+
+@keyframes foodnatiPopupShimmer {
+    from {
+        background-position: 200% 0;
+    }
+    to {
+        background-position: -200% 0;
+    }
+}
+
+/* Product Content */
+
+#foodnatiProductPopup .foodnati-popup-content {
+    width: 100%;
+    min-height: 0;
+    padding: 16px 18px 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+}
+
+#foodnatiProductPopup .foodnati-popup-content::-webkit-scrollbar {
+    display: none;
+}
+
+/* Veg / Non-Veg */
+
+#foodnatiProductPopup .foodnati-popup-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #626262;
+    line-height: 1.3;
+}
+
+#foodnatiProductPopup .foodnati-popup-veg,
+#foodnatiProductPopup .foodnati-popup-nonveg {
+    width: 12px;
+    height: 12px;
+    min-width: 12px;
+    flex: 0 0 12px;
+    border: 1.3px solid currentColor;
+    border-radius: 2px;
+    display: grid;
+    place-items: center;
+}
+
+#foodnatiProductPopup .foodnati-popup-veg {
+    color: #34894b;
+}
+
+#foodnatiProductPopup .foodnati-popup-nonveg {
+    color: #b52b2b;
+}
+
+#foodnatiProductPopup .foodnati-popup-veg::after,
+#foodnatiProductPopup .foodnati-popup-nonveg::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+/* Net Quantity */
+
+#foodnatiProductPopup .foodnati-popup-net {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    margin: 10px 0 0;
+    padding: 0;
+}
+
+#foodnatiProductPopup .foodnati-popup-net span {
+    font-size: 11px;
+    font-weight: 600;
+    color: #858585;
+    line-height: 1.3;
+}
+
+#foodnatiProductPopup .foodnati-popup-net strong {
+    font-size: 14px;
+    font-weight: 700;
+    color: #282828;
+    line-height: 1.3;
+}
+
+/* Product Name */
+
+#foodnatiProductPopup .foodnati-popup-name {
+    margin: 10px 0 3px;
+    padding: 0;
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: #282828;
+}
+
+#foodnatiProductPopup .foodnati-popup-restaurant {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #858585;
+    margin: 0;
+}
+
+/* Price and ADD Button */
+
+#foodnatiProductPopup .foodnati-popup-bottom {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-top: 1px solid #e8e8e8;
+    padding-top: 15px;
+    margin-top: 15px;
+    padding-bottom: 3px;
+}
+
+#foodnatiProductPopup .foodnati-popup-price {
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: #222222;
+}
+
+/* Original ADD Button */
+
+#foodnatiProductPopup .foodnati-add-btn {
+    position: relative;
+    inset: auto;
+    width: 62px;
+    min-width: 62px;
+    max-width: 62px;
+    height: 36px;
+    flex: 0 0 62px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e7fff2;
+    color: #e91e63;
+    -webkit-text-fill-color: #e91e63;
+    border: 1px solid #171717;
+    border-radius: 11px;
+    box-shadow: 1.5px 2px 0 #171717;
+    font-family: 'Nunito Sans', Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 1;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform .12s ease, box-shadow .12s ease;
+}
+
+#foodnatiProductPopup .foodnati-add-btn:active {
+    transform: translate(1.5px, 2px);
+    box-shadow: 0 0 0 #171717;
+}
+
+#foodnatiProductPopup .foodnati-add-btn button {
+    height: 100%;
+    border: 0;
+    outline: none;
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    color: #e91e63;
+    -webkit-text-fill-color: #e91e63;
+    font-family: inherit;
+    font-weight: 900;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+#foodnatiProductPopup .foodnati-qty-add {
+    width: 100%;
+    height: 100%;
+    font-size: 12px;
+}
+
+#foodnatiProductPopup .foodnati-qty-control {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+#foodnatiProductPopup [hidden] {
+    display: none !important;
+}
+
+#foodnatiProductPopup .foodnati-qty-minus,
+#foodnatiProductPopup .foodnati-qty-plus {
+    width: 20px;
+    flex: 0 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+#foodnatiProductPopup .foodnati-qty-minus:active,
+#foodnatiProductPopup .foodnati-qty-plus:active {
+    transform: scale(.82);
+}
+
+#foodnatiProductPopup .foodnati-qty-number {
+    position: relative;
+    flex: 1;
+    height: 20px;
+    overflow: hidden;
+    color: #e91e63;
+    text-align: center;
+    line-height: 20px;
+    font-size: 12px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+}
+
+#foodnatiProductPopup .foodnati-qty-number span {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Quantity Sliding Animation */
+
+#foodnatiProductPopup .foodnati-qty-out-up {
+    animation: foodnatiPopupQtyOutUp .18s ease both;
+}
+
+#foodnatiProductPopup .foodnati-qty-in-up {
+    animation: foodnatiPopupQtyInUp .18s ease both;
+}
+
+#foodnatiProductPopup .foodnati-qty-out-down {
+    animation: foodnatiPopupQtyOutDown .18s ease both;
+}
+
+#foodnatiProductPopup .foodnati-qty-in-down {
+    animation: foodnatiPopupQtyInDown .18s ease both;
+}
+
+@keyframes foodnatiPopupQtyOutUp {
+    from { transform: translateY(0); }
+    to { transform: translateY(-100%); }
+}
+
+@keyframes foodnatiPopupQtyInUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+}
+
+@keyframes foodnatiPopupQtyOutDown {
+    from { transform: translateY(0); }
+    to { transform: translateY(100%); }
+}
+
+@keyframes foodnatiPopupQtyInDown {
+    from { transform: translateY(-100%); }
+    to { transform: translateY(0); }
+}
+
+/* Restaurant Closed */
+
+#foodnatiProductPopup .foodnati-add-btn[aria-disabled="true"] {
+    opacity: .55 !important;
+    filter: none !important;
+    pointer-events: none !important;
+    cursor: not-allowed;
+}
+
+/* Background Scroll Lock */
+
+body.foodnatiProductPopupOpen {
+    overflow: hidden !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #foodnatiProductPopup,
+    #foodnatiProductPopup * {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}/* Product Bottom Sheet */
+
+#foodnatiProductPopup,
+#foodnatiProductPopup * {
+    box-sizing: border-box;
+}
+
+#foodnatiProductPopup {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483500;
+    visibility: hidden;
+    pointer-events: none;
+    font-family: 'Nunito Sans', Arial, sans-serif;
+    transition: visibility 0s linear .3s;
+}
+
+#foodnatiProductPopup.is-open {
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: 0s;
+}
+
+#foodnatiProductPopup .foodnati-popup-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, .55);
+    opacity: 0;
+    transition: opacity .25s ease;
+}
+
+#foodnatiProductPopup.is-open .foodnati-popup-backdrop {
+    opacity: 1;
+}
+
+#foodnatiProductPopup .foodnati-popup-sheet {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-width: 520px;
+    max-height: 85dvh;
+    margin: auto;
+    padding: 0 0 calc(22px + env(safe-area-inset-bottom, 0px));
+    background: #ffffff;
+    border-radius: 26px 26px 0 0;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    transform: translateY(calc(100% + 50px));
+    transition: transform .3s cubic-bezier(.22, 1, .36, 1);
+}
+
+#foodnatiProductPopup.is-open .foodnati-popup-sheet {
+    transform: translateY(0);
+}
+
+#foodnatiProductPopup .foodnati-popup-handle {
+    display: none !important;
+}
+
+/* Down Arrow */
+
+#foodnatiProductPopup .foodnati-popup-close {
+    position: absolute;
+    top: -46px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    z-index: 10;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #222222;
+    color: #ffffff;
+    -webkit-text-fill-color: #ffffff;
+    border-radius: 50%;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+#foodnatiProductPopup .foodnati-popup-close,
+#foodnatiProductPopup .foodnati-popup-close:focus,
+#foodnatiProductPopup .foodnati-popup-close:focus-visible,
+#foodnatiProductPopup .foodnati-popup-close:active,
+#foodnatiProductPopup .foodnati-popup-close:hover {
+    outline: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+#foodnatiProductPopup .foodnati-popup-close svg {
+    width: 20px;
+    height: 20px;
+    color: #ffffff;
+    pointer-events: none;
+}
+
+/* Full Width Product Image */
+
+#foodnatiProductPopup .foodnati-popup-image-wrap {
+    position: relative;
+    width: 100%;
+    height: clamp(190px, 65vw, 310px);
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    background: #f3f3f3;
+    border-radius: 26px 26px 0 0;
+    overflow: hidden;
+}
+
+#foodnatiProductPopup .foodnati-popup-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 0;
+    opacity: 0;
+}
+
+#foodnatiProductPopup .foodnati-popup-image.is-ready {
+    opacity: 1;
+}
+
+/* Image Loading Shimmer */
+
+#foodnatiProductPopup .foodnati-popup-image-wrap.is-loading {
+    background: linear-gradient(
+        90deg,
+        #eeeeee 25%,
+        #f8f8f8 50%,
+        #eeeeee 75%
+    );
+    background-size: 200% 100%;
+    animation: foodnatiPopupShimmer 1.3s linear infinite;
+}
+
+@keyframes foodnatiPopupShimmer {
+    from {
+        background-position: 200% 0;
+    }
+    to {
+        background-position: -200% 0;
+    }
+}
+
+/* Product Content */
+
+#foodnatiProductPopup .foodnati-popup-content {
+    width: 100%;
+    min-height: 0;
+    padding: 16px 18px 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 12px;
+}
+
+#foodnatiProductPopup .foodnati-popup-content::-webkit-scrollbar {
+    display: none;
+}
+
+/* Veg / Non-Veg — Left Side */
+
+#foodnatiProductPopup .foodnati-popup-meta {
+    grid-column: 1;
+    grid-row: 1;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    align-self: center;
+
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+
+    font-size: 12px;
+    font-weight: 700;
+    color: #626262;
+    line-height: 1.3;
+}
+
+#foodnatiProductPopup .foodnati-popup-veg,
+#foodnatiProductPopup .foodnati-popup-nonveg {
+    width: 12px;
+    height: 12px;
+    min-width: 12px;
+    flex: 0 0 12px;
+    border: 1.3px solid currentColor;
+    border-radius: 2px;
+    display: grid;
+    place-items: center;
+}
+
+#foodnatiProductPopup .foodnati-popup-veg {
+    color: #34894b;
+}
+
+#foodnatiProductPopup .foodnati-popup-nonveg {
+    color: #b52b2b;
+}
+
+#foodnatiProductPopup .foodnati-popup-veg::after,
+#foodnatiProductPopup .foodnati-popup-nonveg::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+/* Net Quantity — Right Side */
+
+#foodnatiProductPopup .foodnati-popup-net {
+    grid-column: 2;
+    grid-row: 1;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+
+    text-align: right;
+    gap: 3px;
+    margin: 0;
+    padding: 0;
+}
+
+#foodnatiProductPopup .foodnati-popup-net span {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: #858585;
+    line-height: 1.3;
+}
+
+#foodnatiProductPopup .foodnati-popup-net strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: #282828;
+    line-height: 1.3;
+}
+
+/* Product Name */
+
+#foodnatiProductPopup .foodnati-popup-name {
+    grid-column: 1 / -1;
+
+    margin: 10px 0 3px;
+    padding: 0;
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: #282828;
+}
+
+#foodnatiProductPopup .foodnati-popup-restaurant {
+    grid-column: 1 / -1;
+
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #858585;
+    margin: 0;
+}
+
+/* Price and ADD Button */
+
+#foodnatiProductPopup .foodnati-popup-bottom {
+    grid-column: 1 / -1;
+
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-top: 1px solid #e8e8e8;
+    padding-top: 15px;
+    margin-top: 15px;
+    padding-bottom: 3px;
+}
+
+#foodnatiProductPopup .foodnati-popup-price {
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: #222222;
+}
+
+/* Original ADD Button */
+
+#foodnatiProductPopup .foodnati-add-btn {
+    position: relative;
+    inset: auto;
+    width: 62px;
+    min-width: 62px;
+    max-width: 62px;
+    height: 36px;
+    flex: 0 0 62px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e7fff2;
+    color: #e91e63;
+    -webkit-text-fill-color: #e91e63;
+    border: 1px solid #171717;
+    border-radius: 11px;
+    box-shadow: 1.5px 2px 0 #171717;
+    font-family: 'Nunito Sans', Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 1;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform .12s ease, box-shadow .12s ease;
+}
+
+#foodnatiProductPopup .foodnati-add-btn:active {
+    transform: translate(1.5px, 2px);
+    box-shadow: 0 0 0 #171717;
+}
+
+#foodnatiProductPopup .foodnati-add-btn button {
+    height: 100%;
+    border: 0;
+    outline: none;
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    color: #e91e63;
+    -webkit-text-fill-color: #e91e63;
+    font-family: inherit;
+    font-weight: 900;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+#foodnatiProductPopup .foodnati-qty-add {
+    width: 100%;
+    height: 100%;
+    font-size: 12px;
+}
+
+#foodnatiProductPopup .foodnati-qty-control {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+#foodnatiProductPopup [hidden] {
+    display: none !important;
+}
+
+#foodnatiProductPopup .foodnati-qty-minus,
+#foodnatiProductPopup .foodnati-qty-plus {
+    width: 20px;
+    flex: 0 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+#foodnatiProductPopup .foodnati-qty-minus:active,
+#foodnatiProductPopup .foodnati-qty-plus:active {
+    transform: scale(.82);
+}
+
+#foodnatiProductPopup .foodnati-qty-number {
+    position: relative;
+    flex: 1;
+    height: 20px;
+    overflow: hidden;
+    color: #e91e63;
+    text-align: center;
+    line-height: 20px;
+    font-size: 12px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+}
+
+#foodnatiProductPopup .foodnati-qty-number span {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Quantity Sliding Animation */
+
+#foodnatiProductPopup .foodnati-qty-out-up {
+    animation: foodnatiPopupQtyOutUp .18s ease both;
+}
+
+#foodnatiProductPopup .foodnati-qty-in-up {
+    animation: foodnatiPopupQtyInUp .18s ease both;
+}
+
+#foodnatiProductPopup .foodnati-qty-out-down {
+    animation: foodnatiPopupQtyOutDown .18s ease both;
+}
+
+#foodnatiProductPopup .foodnati-qty-in-down {
+    animation: foodnatiPopupQtyInDown .18s ease both;
+}
+
+@keyframes foodnatiPopupQtyOutUp {
+    from {
+        transform: translateY(0);
+    }
+    to {
+        transform: translateY(-100%);
+    }
+}
+
+@keyframes foodnatiPopupQtyInUp {
+    from {
+        transform: translateY(100%);
+    }
+    to {
+        transform: translateY(0);
+    }
+}
+
+@keyframes foodnatiPopupQtyOutDown {
+    from {
+        transform: translateY(0);
+    }
+    to {
+        transform: translateY(100%);
+    }
+}
+
+@keyframes foodnatiPopupQtyInDown {
+    from {
+        transform: translateY(-100%);
+    }
+    to {
+        transform: translateY(0);
+    }
+}
+
+/* Restaurant Closed */
+
+#foodnatiProductPopup .foodnati-add-btn[aria-disabled="true"] {
+    opacity: .55 !important;
+    filter: none !important;
+    pointer-events: none !important;
+    cursor: not-allowed;
+}
+
+/* Background Scroll Lock */
+
+body.foodnatiProductPopupOpen {
+    overflow: hidden !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #foodnatiProductPopup,
+    #foodnatiProductPopup * {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}
