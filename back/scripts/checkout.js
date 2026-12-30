@@ -1431,7 +1431,7 @@ if (delta < 0 && next === 0) {
           veg_or_nonveg:product.veg_or_nonveg || '',gst_percentage:Number(product.gst_percentage)||0,
           unit_price:price,quantity:item.quantity,line_total:Number((price*item.quantity).toFixed(2))};
       });
-      const orderFCMToken = window.foodnatiGetFCMToken?.() || window.foodnatiFCMToken || window.foodnatiDeviceToken || null;
+      const orderFCMToken = window.foodnatiGetFCMToken?.() || window.foodnatiFCMToken || window.foodnatiDeviceToken || window.FOODNATI_FCM_TOKEN || window.FOODNATI_DEVICE_TOKEN || null;
       console.info("[Foodnati FCM] Order token available:", !!orderFCMToken);
       const payload = {
         customer_name:user.name, mobile_number:String(user.mobile_number), delivery_location:loc,
@@ -1447,7 +1447,9 @@ if (delta < 0 && next === 0) {
         fcm_token:orderFCMToken
       };
       const current=locationDetails(user);if(current.address!==loc.address||current.latitude!==loc.latitude||current.longitude!==loc.longitude)throw Error('Delivery address changed');
-      const {data:orderId,error}=await db.rpc('foodnati_submit_order',{p_order:payload});if(error)throw error;if(!/^\d+$/.test(String(orderId||'')))throw Error('Order confirmation unavailable');saved=true;clearTimeout(pendingSpinner);knob.innerHTML=arrow;
+      const {data:insertedOrder,error}=await db.from('foodnati_orders').insert(payload).select('id').single();
+      if(error){console.error('[Foodnati] Order insert failed:',error);throw error;}
+      const orderId=insertedOrder?.id;if(!/^\d+$/.test(String(orderId||'')))throw Error('Order confirmation unavailable');saved=true;clearTimeout(pendingSpinner);knob.innerHTML=arrow;
       window.showFoodnatiOrderPlaced?.();playOrderSuccessSound();window.foodnatiHapticBridge?.success?.();window.foodnatiCart?.clearCart?.();window.closeFoodnatiCheckout?.();
       const [result]=await Promise.all([db.from('foodnati_orders').select('*').eq('mobile_number',String(user.mobile_number)).order('id',{ascending:false}).limit(30),new Promise(r=>setTimeout(r,3000))]);const row=result.data?.find(r=>String(r.id)===String(orderId)||String(r.order_id)===String(orderId));if(row&&window.openFoodnatiOrderDetails){await window.openFoodnatiOrderDetails(row);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));}window.closeFoodnatiOrderPlaced?.();window.dispatchEvent(new CustomEvent('foodnati:order-placed',{detail:{order_id:orderId}}));
     }catch(e){if(saved){window.closeFoodnatiOrderPlaced?.();window.closeFoodnatiCheckout?.();}else{window.closeFoodnatiOrderPlaced?.();alert('Unable to confirm order. Please check Your Orders before retrying.');}}finally{clearTimeout(pendingSpinner);screen.style.pointerEvents='';slider.removeAttribute('aria-busy');knob.innerHTML=arrow;locked=false;reset();syncPay();}}
