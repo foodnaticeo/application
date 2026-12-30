@@ -1,0 +1,233 @@
+(function () {
+    "use strict";
+
+    const androidBridge =
+        window.FoodnatiAndroid ||
+        window.MithaiAndroid ||
+        window.AndroidBridge ||
+        window.Android ||
+        null;
+
+    const iosHandlers =
+        window.webkit?.messageHandlers || null;
+
+    const isAndroid = !!androidBridge;
+
+    const isIOS = !!(
+        iosHandlers &&
+        (
+            iosHandlers.changeMithaiLocation ||
+            iosHandlers.haptic
+        )
+    );
+
+    const isNativeApp = isAndroid || isIOS;
+
+    function loadImage(img) {
+
+        const path = img.getAttribute("data-local-image");
+
+        if (!path) return;
+
+        if (img.dataset.bridgeLoaded === "true") return;
+
+        img.dataset.bridgeLoaded = "true";
+
+        const cleanPath = path.replace(/^\/+/, "");
+
+        if (isNativeApp) {
+
+            img.addEventListener("error", function () {
+
+                img.src = cleanPath;
+
+            }, { once: true });
+
+            img.src = "mithai-local://" + cleanPath;
+
+        } else {
+
+            img.src = cleanPath;
+
+        }
+    }
+
+    function loadImages(root = document) {
+
+        if (
+            root instanceof HTMLImageElement &&
+            root.hasAttribute("data-local-image")
+        ) {
+            loadImage(root);
+        }
+
+        if (root.querySelectorAll) {
+
+            root.querySelectorAll(
+                "img[data-local-image]"
+            ).forEach(loadImage);
+
+        }
+    }
+
+    function haptic(style = "light") {
+
+        const allowedStyles = [
+            "light",
+            "medium",
+            "heavy"
+        ];
+
+        style = allowedStyles.includes(style)
+            ? style
+            : "light";
+
+        try {
+
+            if (isAndroid) {
+
+                if (
+                    typeof androidBridge.haptic === "function"
+                ) {
+
+                    androidBridge.haptic(style);
+
+                    return true;
+                }
+
+                if (
+                    typeof androidBridge.vibrate === "function"
+                ) {
+
+                    const duration =
+                        style === "heavy" ? 65 :
+                        style === "medium" ? 40 : 20;
+
+                    androidBridge.vibrate(duration);
+
+                    return true;
+                }
+            }
+
+            if (
+                isIOS &&
+                iosHandlers.haptic
+            ) {
+
+                iosHandlers.haptic.postMessage(style);
+
+                return true;
+            }
+
+        } catch (error) {
+
+            console.warn(
+                "Foodnati haptic unavailable",
+                error
+            );
+
+        }
+
+        return false;
+    }
+
+    const hapticBridge = {
+
+        tap: function () {
+            return haptic("light");
+        },
+
+        light: function () {
+            return haptic("light");
+        },
+
+        medium: function () {
+            return haptic("medium");
+        },
+
+        heavy: function () {
+            return haptic("heavy");
+        },
+
+        select: function () {
+            return haptic("light");
+        },
+
+        success: function () {
+            return haptic("medium");
+        }
+
+    };
+
+    window.foodnatiHapticBridge = hapticBridge;
+
+    function initialize() {
+
+        loadImages();
+
+        const observer = new MutationObserver(
+            function (mutations) {
+
+                mutations.forEach(function (mutation) {
+
+                    mutation.addedNodes.forEach(
+                        function (node) {
+
+                            if (node.nodeType === 1) {
+                                loadImages(node);
+                            }
+
+                        }
+                    );
+
+                });
+
+            }
+        );
+
+        observer.observe(document.body, {
+
+            childList: true,
+
+            subtree: true
+
+        });
+    }
+
+    window.FoodnatiBridge = {
+
+        isAndroid,
+
+        isIOS,
+
+        isNativeApp,
+
+        platform: isAndroid
+            ? "android"
+            : isIOS
+                ? "ios"
+                : "web",
+
+        loadImages,
+
+        haptic,
+
+        haptics: hapticBridge
+
+    };
+
+    if (document.readyState === "loading") {
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            initialize,
+            { once: true }
+        );
+
+    } else {
+
+        initialize();
+
+    }
+
+})();

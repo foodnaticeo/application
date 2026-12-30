@@ -1,0 +1,783 @@
+#foodnatiRestaurantDetails, #foodnatiRestaurantDetails * { box-sizing: border-box; }
+#foodnatiRestaurantDetails { position: fixed; inset: 0; z-index: 2147482000; width: 100%; background: #fff; overflow-y: auto; overflow-x: hidden; overscroll-behavior: none; font-family: 'Nunito Sans', Arial, sans-serif; -webkit-overflow-scrolling: touch; }
+#foodnatiRestaurantDetails[hidden], #foodnatiRestaurantDetails [hidden] { display: none !important; }
+#foodnatiRestaurantDetails .fnd-hero { --fnd-pull-distance: 0px; position: relative; width: 100%; height: 220px; margin-bottom: var(--fnd-pull-distance); background: #f4f4f4; overflow: visible; isolation: isolate; }
+#foodnatiRestaurantDetails .fnd-image { display: block; width: 100%; height: 220px; object-fit: cover; transform: scale3d(1,1,1); transform-origin: center top; will-change: transform; backface-visibility: hidden; pointer-events: none; user-select: none; }
+#foodnatiRestaurantDetails .fnd-back { position: absolute; top: calc(45px + env(safe-area-inset-top, 0px)); left: 14px; z-index: 10; width: 32px; height: 32px; border: 0; border-radius: 50%; background: #fff; color: #222; display: flex; align-items: center; justify-content: center; font-size: 15px; cursor: pointer; padding: 0; -webkit-tap-highlight-color: transparent; }
+#foodnatiRestaurantDetails .fnd-pull-spinner { --fnd-spinner-offset: 0px; position: absolute; top: calc(13px + env(safe-area-inset-top, 0px)); left: 50%; z-index: 9; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; background: transparent; border: none; box-shadow: none; opacity: 0; visibility: hidden; transform: translate3d(-50%, calc(-50% + var(--fnd-spinner-offset)), 0) scale(.75); pointer-events: none; will-change: transform, opacity; transition: opacity .15s ease, visibility .15s; }
+#foodnatiRestaurantDetails .fnd-pull-spinner.fnd-pull-visible { opacity: 1; visibility: visible; transform: translate3d(-50%, calc(-50% + var(--fnd-spinner-offset)), 0) scale(1); }
+#foodnatiRestaurantDetails .fnd-spinner-circle { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: center; animation: fndFastSpin .25s linear infinite; animation-play-state: paused; }
+#foodnatiRestaurantDetails .fnd-pull-visible .fnd-spinner-circle { animation-play-state: running; }
+#foodnatiRestaurantDetails .fnd-hero.fnd-pulling, #foodnatiRestaurantDetails .fnd-pulling .fnd-image { transition: none; }
+#foodnatiRestaurantDetails .fnd-hero.fnd-pull-settling { transition: margin-bottom .22s cubic-bezier(.22,1,.36,1); }
+#foodnatiRestaurantDetails .fnd-pull-settling .fnd-image { transition: transform .22s cubic-bezier(.22,1,.36,1); }
+#foodnatiRestaurantDetails .fnd-pull-settling .fnd-pull-spinner { transition: transform .22s cubic-bezier(.22,1,.36,1), opacity .18s ease, visibility .18s; }
+#foodnatiRestaurantDetails .fnd-details-sheet { position: relative; z-index: 2; margin-top: -24px; width: 100%; min-height: calc(100dvh - 196px); background: #fff; border-radius: 24px 24px 0 0; padding: 20px 18px 24px; }
+#foodnatiRestaurantDetails .fnd-restaurant-name { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.3; color: #222; overflow-wrap: anywhere; }
+#foodnatiRestaurantDetails .fnd-restaurant-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 9px; font-size: 13px; font-weight: 700; color: #333; }
+#foodnatiRestaurantDetails .fnd-google-rating, #foodnatiRestaurantDetails .fnd-delivery-time { display: flex; align-items: center; gap: 5px; }
+#foodnatiRestaurantDetails .fnd-google-rating svg { width: 15px; height: 15px; }
+#foodnatiRestaurantDetails .fnd-google-rating .fa-star { color: #f5b301; font-size: 13px; }
+#foodnatiRestaurantDetails .fnd-delivery-time i { color: #e53935; font-size: 15px; }
+#foodnatiRestaurantDetails .fnd-meta-dot {
+    color: #b5b5b5;
+    font-size: inherit;
+    font-weight: 400;
+    margin: 0 5px;
+    flex-shrink: 0;
+    line-height: 1;
+}
+
+@keyframes fndFastSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #foodnatiRestaurantDetails .fnd-spinner-circle { animation: none; } #foodnatiRestaurantDetails .fnd-image, #foodnatiRestaurantDetails .fnd-hero, #foodnatiRestaurantDetails .fnd-pull-spinner { transition: none; } }
+
+#foodnatiRestaurantDetails .fnd-restaurant-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+#foodnatiRestaurantDetails .fnd-restaurant-meta { flex-wrap: nowrap; gap: 0.45em; white-space: nowrap; overflow: hidden; }
+#foodnatiRestaurantDetails .fnd-google-rating, #foodnatiRestaurantDetails .fnd-delivery-time { flex: 0 0 auto; gap: .3em; }
+#foodnatiRestaurantDetails .fnd-google-rating svg, #foodnatiRestaurantDetails .fnd-delivery-time i, #foodnatiRestaurantDetails .fnd-google-rating .fa-star { width: 1em; height: 1em; font-size: 1em; }
+#foodnatiRestaurantDetails .fnd-address { flex: 0 0 auto; overflow: hidden; text-overflow: ellipsis; color: #777; font-weight: 600; }
+#foodnatiRestaurantDetails .fnd-price-offer {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100%;
+    margin-top: 16px;
+    padding: 16px 0 12px;
+    border-top: none;
+}
+
+#foodnatiRestaurantDetails .fnd-price-offer::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(
+        to right,
+        #d0d0d0 0%,
+        #e5e5e5 45%,
+        #ffffff 100%
+    );
+    pointer-events: none;
+}
+
+#foodnatiRestaurantDetails .fnd-offer-icon {
+    width: 40px;
+    flex: 0 0 40px;
+    color: #df008b;
+    display: flex;
+    align-items: center;
+    padding-top: 1px;
+}
+
+#foodnatiRestaurantDetails .fnd-offer-icon svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+#foodnatiRestaurantDetails .fnd-offer-content {
+    flex: 1;
+    min-width: 0;
+    container-type: inline-size;
+}
+
+#foodnatiRestaurantDetails .fnd-offer-title {
+    width: 100%;
+    color: #df008b;
+    font-size: 12px;
+    font-size: min(15px, 3.9cqi);
+    font-weight: 900;
+    line-height: 1.4;
+    white-space: nowrap;
+    letter-spacing: -0.2px;
+}
+
+#foodnatiRestaurantDetails .fnd-offer-subtitle {
+    width: 100%;
+    color: #929292;
+    font-size: 12px;
+    font-size: min(13px, 4.8cqi);
+    font-weight: 500;
+    line-height: 1.4;
+    margin-top: 2px;
+    white-space: nowrap;
+}#foodnatiRestaurantDetails .fnd-menu-search {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    height: 46px;
+    margin-top: 12px;
+    padding: 0 13px;
+    background: #f7f7f7;
+    border: 1px solid #e7e7e7;
+    border-radius: 12px;
+}
+
+#foodnatiRestaurantDetails .fnd-menu-search svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    color: #777777;
+}
+
+#foodnatiRestaurantDetails .fnd-menu-search input {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    color: #282828;
+    box-shadow: none;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+#foodnatiRestaurantDetails .fnd-menu-search input::placeholder {
+    color: #929292;
+    opacity: 1;
+}
+
+#foodnatiRestaurantDetails .fnd-menu-search:focus-within {
+    border-color: #bdbdbd;
+}
+
+#foodnatiRestaurantDetails .fnd-menu-search input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+}#foodnatiRestaurantDetails .fnd-menu-filters {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    margin-top: 12px;
+}
+
+#foodnatiRestaurantDetails .fnd-food-filter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 30px;
+    padding: 0;
+    flex-shrink: 0;
+    background: #ffffff;
+    border: 1px solid #d8d8d8;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#foodnatiRestaurantDetails .fnd-veg-filter {
+    --filter-color: #269b70;
+    --filter-active-bg: #b4e4ce;
+}
+
+#foodnatiRestaurantDetails .fnd-nonveg-filter {
+    --filter-color: #d44358;
+    --filter-active-bg: #f4b9c1;
+}
+
+#foodnatiRestaurantDetails .fnd-filter-track {
+    position: relative;
+    display: block;
+    width: 38px;
+    height: 11px;
+    background: #dedee0;
+    border-radius: 20px;
+    transition: background .2s ease;
+}
+
+#foodnatiRestaurantDetails .fnd-filter-thumb {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    border: 1.5px solid var(--filter-color);
+    border-radius: 4px;
+    color: var(--filter-color);
+    transform: translate3d(0,-50%,0);
+    transition: transform .2s ease;
+}
+
+#foodnatiRestaurantDetails .fnd-filter-circle {
+    display: block;
+    width: 9px;
+    height: 9px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--filter-color);
+}
+
+#foodnatiRestaurantDetails .fnd-food-filter.active
+.fnd-filter-track {
+    background: var(--filter-active-bg);
+}
+
+#foodnatiRestaurantDetails .fnd-food-filter.active
+.fnd-filter-thumb {
+    transform: translate3d(20px,-50%,0);
+}
+
+#foodnatiRestaurantDetails .fnd-food-filter.active {
+    border-color: var(--filter-color);
+}#foodnatiRestaurantDetails .fnd-menu-filters {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    margin-top: 12px;
+    padding: 2px 0 5px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+}
+
+#foodnatiRestaurantDetails
+.fnd-menu-filters::-webkit-scrollbar {
+    display: none;
+}
+
+#foodnatiRestaurantDetails .fnd-dynamic-categories {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+#foodnatiRestaurantDetails .fnd-menu-chip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 30px;
+    padding: 0 12px;
+    flex-shrink: 0;
+    white-space: nowrap;
+    background: #ffffff;
+    border: 1px solid #d8d8d8;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+    color: #444444;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background .2s ease,
+                border-color .2s ease,
+                color .2s ease;
+}
+
+#foodnatiRestaurantDetails .fnd-menu-chip svg {
+    display: block;
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+}
+
+#foodnatiRestaurantDetails .fnd-menu-chip.active {
+    background: #fff0f8;
+    border-color: #df008b;
+    color: #df008b;
+}
+
+#foodnatiRestaurantDetails .fnd-category-loader {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: auto;
+    height: 30px;
+    flex-shrink: 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    animation: none;
+}
+
+#foodnatiRestaurantDetails .fnd-category-loader::before,
+#foodnatiRestaurantDetails .fnd-category-loader::after {
+    content: "";
+    display: block;
+    width: 76px;
+    height: 30px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    background: linear-gradient(
+        90deg,
+        #eeeeee 25%,
+        #f8f8f8 50%,
+        #eeeeee 75%
+    );
+    background-size: 200% 100%;
+    animation: fndCategoryShimmer 1.2s linear infinite;
+}
+
+#foodnatiRestaurantDetails .fnd-category-loader::after {
+    width: 65px;
+}
+
+#foodnatiRestaurantDetails .fnd-category-loader[hidden] {
+    display: none;
+}
+
+@keyframes fndCategoryShimmer {
+    from {
+        background-position: 200% 0;
+    }
+
+    to {
+        background-position: 0% 0;
+    }
+}#foodnatiRestaurantDetails .fnd-menu-products {
+    width: 100%;
+    margin-top: 22px;
+    padding-bottom: 30px;
+}
+
+#foodnatiRestaurantDetails .fnd-menu-category {
+    width: 100%;
+    margin-bottom: 24px;
+}
+
+#foodnatiRestaurantDetails .fnd-category-heading {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 14px;
+    color: #282828;
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+#foodnatiRestaurantDetails .fnd-category-count {
+    color: #888888;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#foodnatiRestaurantDetails .fnd-product-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+    row-gap: 20px;
+    width: 100%;
+}
+
+#foodnatiRestaurantDetails .fnd-product-card {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    background: #ffffff;
+}
+
+#foodnatiRestaurantDetails .fnd-product-image-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1.25;
+    background: #f2f2f2;
+    border-radius: 12px 12px 0 0;
+    overflow: hidden;
+}
+
+#foodnatiRestaurantDetails .fnd-product-image {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity .2s ease;
+}
+
+#foodnatiRestaurantDetails .fnd-product-image.fnd-image-ready {
+    opacity: 1;
+}
+
+#foodnatiRestaurantDetails .fnd-product-image-bottom {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    width: 100%;
+    height: 30px;
+    padding: 0 8px;
+    background: #edf2ee;
+    border-radius: 0 0 10px 10px;
+}
+
+#foodnatiRestaurantDetails .fnd-product-food-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    border: 1px solid currentColor;
+    border-radius: 2px;
+}
+
+#foodnatiRestaurantDetails .fnd-product-food-icon.veg {
+    color: #269b70;
+}
+
+#foodnatiRestaurantDetails .fnd-product-food-icon.nonveg {
+    color: #d44358;
+}
+
+#foodnatiRestaurantDetails .fnd-product-food-icon::after {
+    content: "";
+    display: block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+#foodnatiRestaurantDetails .fnd-product-serving {
+    min-width: 0;
+    padding-right: 60px;
+    color: #666666;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#foodnatiRestaurantDetails .fnd-product-add {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 58px;
+    height: 31px;
+    padding: 0 10px;
+    background: #e7fff2;
+    color: #e91e63;
+    border: 1px solid #222222;
+    border-radius: 9px;
+    box-shadow: 1.5px 2px 0 #222222;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform .12s ease,
+                box-shadow .12s ease;
+}
+
+#foodnatiRestaurantDetails .fnd-product-add:active {
+    transform: translate(1px, 1px);
+    box-shadow: none;
+}
+
+#foodnatiRestaurantDetails .fnd-product-add:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+#foodnatiRestaurantDetails .fnd-product-price {
+    margin-top: 8px;
+    color: #222222;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+#foodnatiRestaurantDetails .fnd-product-name {
+    display: -webkit-box;
+    margin-top: 4px;
+    color: #333333;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+#foodnatiRestaurantDetails .fnd-product-quantity {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+#foodnatiRestaurantDetails .fnd-quantity-minus,
+#foodnatiRestaurantDetails .fnd-quantity-plus {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 25px;
+    padding: 0;
+    background: transparent;
+    color: #e91e63;
+    border: none;
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#foodnatiRestaurantDetails .fnd-quantity-value {
+    min-width: 12px;
+    text-align: center;
+}
+
+#foodnatiRestaurantDetails .fnd-category-divider {
+    width: 100%;
+    height: 1px;
+    margin: 22px 0;
+    background: #eeeeee;
+}
+
+#foodnatiRestaurantDetails .fnd-product-shimmer {
+    width: 100%;
+    min-width: 0;
+}
+
+#foodnatiRestaurantDetails .fnd-shimmer-image,
+#foodnatiRestaurantDetails .fnd-shimmer-price,
+#foodnatiRestaurantDetails .fnd-shimmer-name,
+#foodnatiRestaurantDetails .fnd-shimmer-heading,
+#foodnatiRestaurantDetails .fnd-image-shimmer {
+    background: linear-gradient(
+        90deg,
+        #eeeeee 25%,
+        #f8f8f8 50%,
+        #eeeeee 75%
+    );
+    background-size: 200% 100%;
+    animation: fndProductShimmer 1.2s linear infinite;
+}
+
+#foodnatiRestaurantDetails .fnd-shimmer-heading {
+    width: 110px;
+    height: 18px;
+    margin-bottom: 14px;
+    border-radius: 5px;
+}
+
+#foodnatiRestaurantDetails .fnd-shimmer-image {
+    width: 100%;
+    aspect-ratio: 1.05;
+    border-radius: 12px;
+}
+
+#foodnatiRestaurantDetails .fnd-shimmer-price {
+    width: 35%;
+    height: 13px;
+    margin-top: 10px;
+    border-radius: 4px;
+}
+
+#foodnatiRestaurantDetails .fnd-shimmer-name {
+    width: 85%;
+    height: 12px;
+    margin-top: 7px;
+    border-radius: 4px;
+}
+
+#foodnatiRestaurantDetails .fnd-image-shimmer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+#foodnatiRestaurantDetails .fnd-menu-next-loader {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 55px;
+}
+
+#foodnatiRestaurantDetails .fnd-menu-next-spinner {
+    display: block;
+    width: 23px;
+    height: 23px;
+    border: 3px solid #eeeeee;
+    border-top-color: #FFD600;
+    border-radius: 50%;
+    animation: fndMenuNextSpin .4s linear infinite;
+}
+
+#foodnatiRestaurantDetails .fnd-menu-empty {
+    width: 100%;
+    padding: 30px 10px;
+    color: #888888;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#foodnatiRestaurantDetails .fnd-menu-products [hidden] {
+    display: none !important;
+}
+
+@keyframes fndProductShimmer {
+    from {
+        background-position: 200% 0;
+    }
+
+    to {
+        background-position: 0% 0;
+    }
+}
+
+@keyframes fndMenuNextSpin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #foodnatiRestaurantDetails .fnd-shimmer-image,
+    #foodnatiRestaurantDetails .fnd-shimmer-price,
+    #foodnatiRestaurantDetails .fnd-shimmer-name,
+    #foodnatiRestaurantDetails .fnd-shimmer-heading,
+    #foodnatiRestaurantDetails .fnd-image-shimmer {
+        animation: none;
+    }
+}#foodnatiRestaurantDetails .fnd-menu-footer {
+    width: calc(100% + 36px);
+    margin: 0 -18px -24px;
+    padding: 22px 18px 100px;
+    background: #f0eff3;
+    color: #66686c;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.6;
+}
+
+#foodnatiRestaurantDetails .fnd-menu-footer[hidden] {
+    display: none !important;
+}
+
+#foodnatiRestaurantDetails .fnd-menu-footer h3 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 800;
+    color: #626468;
+}
+
+#foodnatiRestaurantDetails .fnd-menu-footer ul {
+    margin: 0;
+    padding-left: 15px;
+}
+
+#foodnatiRestaurantDetails .fnd-menu-footer li {
+    margin-bottom: 9px;
+    padding-left: 2px;
+}
+
+#foodnatiRestaurantDetails .fnd-menu-footer li::marker {
+    color: #929498;
+}
+
+#foodnatiRestaurantDetails .fnd-footer-license {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 0;
+    margin-top: 18px;
+    border-top: 1px solid #d1d1d5;
+    border-bottom: 1px solid #d1d1d5;
+}
+
+#foodnatiRestaurantDetails .fnd-footer-license img {
+    display: block;
+    width: 68px;
+    height: auto;
+    flex-shrink: 0;
+    object-fit: contain;
+    filter: grayscale(100%);
+    opacity: 0.65;
+}
+
+#foodnatiRestaurantDetails .fnd-footer-license-text {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+#foodnatiRestaurantDetails .fnd-footer-restaurant {
+    padding-top: 20px;
+}
+
+#foodnatiRestaurantDetails .fnd-footer-name {
+    margin-bottom: 2px !important;
+    font-size: 15px !important;
+}
+
+#foodnatiRestaurantDetails .fnd-footer-city {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+#foodnatiRestaurantDetails .fnd-footer-address {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 14px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+#foodnatiRestaurantDetails .fnd-footer-address i {
+    margin-top: 4px;
+    font-size: 14px;
+    color: #96999f;
+    flex-shrink: 0;
+}
+
+#foodnatiRestaurantDetails .fnd-footer-address span {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
