@@ -245,14 +245,14 @@ function mithaiInsidePolygon(lat, lon, polygon) {
     }
 
     // Coming Soon links: enter the official URLs here.
-    const comingSoonLinks = { instagram: 'https://www.instagram.com/the_foodnati/', youtube: 'https://www.youtube.com/@TheFoodnati', about: 'https://cezonalsolutions.com/' };
+    const comingSoonLinks = { instagram: 'https://www.instagram.com/the_foodnati/', youtube: 'https://www.youtube.com/@TheFoodnati', about: 'https://www.instagram.com/cezonal_solutions_pvt_ltd/' };
     function openComingSoonLink(url) {
-        const ios = window.webkit?.messageHandlers?.foodnatiOpenExternalLink;
+        const ios = window.webkit?.messageHandlers?.foodnatiOpenExternalLink || window.webkit?.messageHandlers?.openSocialLink;
         if (typeof ios?.postMessage === 'function') { ios.postMessage(url); return; }
         for (const name of ['FoodnatiAndroid','Android','MithaiAndroid','AndroidBridge']) {
             const bridge = window[name];
             if (typeof bridge?.openExternalLink === 'function') { bridge.openExternalLink(url); return; }
-            if (url !== comingSoonLinks.about && typeof bridge?.openSocialLink === 'function') { bridge.openSocialLink(url); return; }
+            if (typeof bridge?.openSocialLink === 'function') { bridge.openSocialLink(url); return; }
         }
         window.open(url, '_blank', 'noopener,noreferrer');
     }
