@@ -276,7 +276,9 @@
             "foodnatiCheckoutOpen",
             "foodnatiOrdersOpen",
             "foodnatiRestaurantOpen",
-            "foodnatiLocationOpen"
+            "foodnatiLocationOpen",
+            "foodnatiProductPopupOpen",
+            "fnCustomOpen"
         ];
 
         if (
@@ -284,6 +286,8 @@
                 body.classList.contains(name)
             )
         ) return false;
+
+        if (document.querySelector("#fnCustomSheet.is-open, #foodnatiProductPopup.is-open")) return false;
 
         if (body.style.overflow === "hidden") {
             return false;
@@ -400,6 +404,13 @@
         );
     }
 
+    new MutationObserver(function () {
+        if (!isHomePage()) {
+            canPull = false;
+            hideSpinner();
+        }
+    }).observe(document.body, { attributes: true, attributeFilter: ["class", "style"] });
+
     document.addEventListener("touchstart", function (e) {
 
         hapticPlayed = false;
@@ -499,11 +510,12 @@
 
     document.addEventListener("touchend", function () {
 
-        if (isHomePage()) {
-
-            preparePullSound();
-
+        if (!isHomePage()) {
+            canPull = false;
+            hideSpinner();
+            return;
         }
+        preparePullSound();
 
         if (!canPull) return;
 
