@@ -159,6 +159,49 @@
     document.addEventListener('foodnati:cartchange', () => syncPopup());
     document.addEventListener('foodnati:cartready', () => syncPopup(false));
 
+
+    const custom = document.createElement('div');
+    custom.id='fnCustomSheet';
+    custom.innerHTML=`<div class="fnc-backdrop"></div><section class="fnc-sheet" role="dialog" aria-modal="true" aria-label="Customise product"><header class="fnc-header"><img alt=""><strong></strong><button type="button" class="fnc-close" aria-label="Close">×</button></header><div class="fnc-body"><div class="fnc-options"></div></div><footer class="fnc-footer"><div class="foodnati-add-btn"><div class="foodnati-qty-control"><button type="button" class="foodnati-qty-minus">−</button><div class="foodnati-qty-number"></div><button type="button" class="foodnati-qty-plus">+</button></div></div><button type="button" class="fnc-submit"></button></footer></section>`;
+    document.body.append(custom);
+    let customState=null, customBusy=false, customTimer;
+    function closeCustom(){ if(customBusy)return; custom.classList.remove('is-open'); customState=null; document.body.classList.remove('fnCustomOpen'); }
+    function openCustom(item, removing=false){
+        if(customBusy)return;
+        closePopup();
+        const options=item.variants.filter(v=>removing ? Number(window.foodnatiCart?.getQuantity(v.id,v.restaurant_id))>0 : Number(v.foodnati_price)>0);
+        if(!options.length)return;
+        customState={options,index:0,qty:1,removing};
+        const img=custom.querySelector('img'); if(item.image1)img.src=item.image1;else img.removeAttribute('src');
+        custom.querySelector('strong').textContent=item.product_name;
+        const list=custom.querySelector('.fnc-options');list.replaceChildren();
+        options.forEach((v,i)=>{
+            const label=document.createElement('label');label.className='fnc-option';
+            const name=document.createElement('span');
+            const suffix=String(v.product_name).slice(baseName(v.product_name).length).replace(/^[\s–—(-]+|[)]$/g,'').trim();
+            name.textContent=suffix || v.quantity || v.product_name;
+            const price=document.createElement('span');price.textContent='₹'+Number(v.foodnati_price);
+            const radio=document.createElement('input');radio.type='radio';radio.name='fnc-variant';radio.checked=i===0;
+            radio.onchange=()=>{customState.index=i;customState.qty=1;syncCustom();};
+            const mark=document.createElement('i');mark.className='fnc-food '+(['yes','veg','vegetarian'].includes(String(v.veg_or_nonveg).toLowerCase())?'veg':'nonveg');
+            label.append(mark,name,price,radio);list.append(label);
+        });
+        custom.querySelector('.foodnati-qty-number').replaceChildren();syncCustom();custom.classList.add('is-open');document.body.classList.add('fnCustomOpen');
+    }
+    function syncCustom(){
+        if(!customState)return;
+        const {options,index,qty,removing}=customState,v=options[index];
+        const number=custom.querySelector('.foodnati-qty-number');const old=Number(number.dataset.qty);clearTimeout(customTimer);number.dataset.qty=qty;number.replaceChildren();
+        const incoming=document.createElement('span');incoming.textContent=qty;
+        if(old>0&&old!==qty){const outgoing=document.createElement('span');outgoing.textContent=old;const d=qty>old?'up':'down';outgoing.className='foodnati-qty-out-'+d;incoming.className='foodnati-qty-in-'+d;number.append(outgoing,incoming);customTimer=setTimeout(()=>{outgoing.remove();incoming.className='';},180);}else number.append(incoming);
+        custom.querySelector('.fnc-submit').textContent=(removing?'Remove Item':'Add Item')+' | ₹'+Number((Number(v.foodnati_price)*qty).toFixed(2));
+    }
+    custom.querySelector('.fnc-close').onclick=closeCustom;custom.querySelector('.fnc-backdrop').onclick=closeCustom;
+    function adjustCustom(delta){if(!customState||customBusy)return;const v=customState.options[customState.index],current=Number(window.foodnatiCart?.getQuantity(v.id,v.restaurant_id))||0;customState.qty=Math.max(1,Math.min(customState.removing?current:Math.max(1,99-current),customState.qty+delta));syncCustom();}
+    custom.querySelector('.foodnati-qty-minus').onclick=()=>adjustCustom(-1);custom.querySelector('.foodnati-qty-plus').onclick=()=>adjustCustom(1);
+    custom.querySelector('.fnc-submit').onclick=async()=>{if(!customState||customBusy||!window.foodnatiCart)return;const {options,index,qty,removing}=customState,v=options[index];const old=Number(window.foodnatiCart.getQuantity(v.id,v.restaurant_id))||0;customBusy=true;const button=custom.querySelector('.fnc-submit');button.disabled=true;let ok=false;try{ok=await window.foodnatiCart.setQuantity(v.id,v.restaurant_id,Math.max(0,Math.min(99,old+(removing?-qty:qty))),v);}catch(e){console.error(e);}finally{customBusy=false;button.disabled=false;if(ok){refreshCart();closeCustom();}}};
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCustom();});
+
     const spinner = document.createElement("div");
 
     spinner.className = "foodnati-products-loader";
@@ -175,6 +218,20 @@
             .replace(/[^a-z0-9]/g, "");
     }
 
+    function baseName(name) { return String(name || '').trim().replace(/(?:\s*[-–—]\s*|\s+|\s*\()(?:(?:mini|regular|large|half|full|quarter|small|medium|family)|(?:\d+(?:\.\d+)?\s*(?:kg|gms?|grams|pcs)))[)]?$/i, '').trim(); }
+    function groupProducts(items) {
+        const groups = new Map();
+        for (const p of items) {
+            const key = JSON.stringify([p.restaurant_id, baseName(p.product_name).toLowerCase(), normalize(p.category), normalize(p.veg_or_nonveg)]);
+            if (!groups.has(key)) groups.set(key, []);
+            if (!groups.get(key).some(v => String(v.id) === String(p.id))) groups.get(key).push(p);
+        }
+        return [...groups.values()].map(v => {
+            if (v.length === 1) return v[0];
+            v.sort((a,b) => (Number(a.foodnati_price)>0?Number(a.foodnati_price):Infinity)-(Number(b.foodnati_price)>0?Number(b.foodnati_price):Infinity));
+            return {...v[0], product_name:baseName(v[0].product_name), variants:v};
+        });
+    }
     function activeCityId() {
         const village = String(document.body.dataset.village || "").trim().toLowerCase();
         return VILLAGE_CITY_IDS[village] || null;
@@ -402,6 +459,7 @@
         });
 
         if (!filteredProducts.length) filteredProducts = [...allProducts];
+        filteredProducts = groupProducts(filteredProducts);
         if (category === "all") {
             for (let i = filteredProducts.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
@@ -425,6 +483,7 @@
     async function initialize() {
 
         closePopup();
+        closeCustom();
         const version = ++locationVersion;
 
         requestVersion++;
@@ -627,7 +686,7 @@
                 );
 
                 const ids = [...new Set(
-                    batch.map(item => Number(item.id))
+                    batch.flatMap(item => (item.variants || [item]).map(v => Number(v.id)))
                 )];
 
                 const missingIds = ids.filter(
@@ -667,7 +726,8 @@
                     fragment.appendChild(
                         createProductCard({
                             ...item,
-                            ...(details || {})
+                            ...(details || {}),
+                             variants: item.variants?.map(v => ({...v, ...detailsCache.get(Number(v.id))}))
                         })
                     );
                 }
@@ -908,7 +968,15 @@
         const add = shell.querySelector(".foodnati-qty-add");
         const controls = shell.querySelector(".foodnati-qty-control");
         const number = shell.querySelector(".foodnati-qty-number");
-        const getQty = () => window.foodnatiCart?.getQuantity(item.id, item.restaurant_id) || 0;
+        const variants = item.variants || [];
+        const variantQty = v => Number(window.foodnatiCart?.getQuantity(v.id,v.restaurant_id)) || 0;
+        const getQty = () => variants.length ? variants.reduce((sum,v)=>sum+variantQty(v),0) : variantQty(item);
+        if (variants.length) {
+            shell.classList.add('fn-custom-button');
+            const label = document.createElement('span'); label.className='fn-custom-label'; label.textContent='customise'; shell.append(label);
+            card.querySelector('.foodnati-item-quantity').textContent='';
+            if (Number(item.foodnati_price)>0) { const onwards=document.createElement('small'); onwards.className='fn-onwards'; onwards.textContent=' onwards'; card.querySelector('.foodnati-item-price').append(onwards); }
+        }
         let timer;
         let renderedQuantity = -1;
         function render(old, next, animate) {
@@ -939,6 +1007,15 @@
         let busy = false;
         async function change(delta) {
             if (busy || shell.getAttribute("aria-disabled") === "true" || !window.foodnatiCart) return;
+            if (variants.length) {
+                const inCart=variants.filter(v=>variantQty(v)>0);
+                if (delta>0 || inCart.length>1) { openCustom(item,delta<0); return; }
+                if (!inCart.length) return;
+                busy=true;
+                try { const v=inCart[0]; await window.foodnatiCart.setQuantity(v.id,v.restaurant_id,variantQty(v)-1,v); }
+                finally {busy=false;render(0,getQty(),true);}
+                return;
+            }
             const old = getQty();
             const next = Math.max(0, Math.min(99, old + delta));
             if (old === next) return;
@@ -985,7 +1062,7 @@
         card.changeQuantity = change;
         card.addEventListener('click', event => {
             if (event.target.closest('.foodnati-add-btn')) return;
-            openPopup(card, item, isVeg, isNonVeg);
+            if (variants.length && available) openCustom(item); else openPopup(card, item, isVeg, isNonVeg);
         });
         add.addEventListener("click", () => change(1));
         controls.querySelector(".foodnati-qty-minus").addEventListener("click", () => change(-1));
