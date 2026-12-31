@@ -377,7 +377,10 @@
     function addMessage(text,sender='customer',name=''){
       const mine=sender==='customer',row=document.createElement('div');row.className='mh-row'+(mine?' mine':'');
       const avatar=document.createElement(mine?'span':'img');avatar.className='mh-avatar';
-      if(mine)avatar.textContent=Array.from(String(name||user?.name||'Customer').trim())[0]?.toUpperCase()||'C';else{avatar.src='images/support.webp';avatar.alt='Foodnati';}
+      if(mine)avatar.textContent=Array.from(String(name||user?.name||'Customer').trim())[0]?.toUpperCase()||'C';else{
+    avatar.setAttribute('data-local-image', 'images/support.webp');
+    avatar.alt = 'Foodnati';
+}
       const stack=document.createElement('div');stack.className='mh-stack';const label=document.createElement('div');label.className='mh-name';label.textContent=mine?(name||user?.name||'Customer'):'Foodnati';
       const bubble=document.createElement('div');bubble.className='mhelp-message '+(mine?'customer':'support');bubble.textContent=text;stack.append(label,bubble);row.append(avatar,stack);messages.append(row);return row;
     }
