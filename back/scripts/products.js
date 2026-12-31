@@ -49,7 +49,7 @@
     let locationVersion = 0;
 
     const detailsCache = new Map();
-    const refreshCart = () => root.querySelectorAll('.foodnati-item-card').forEach(card => card.refreshQuantity?.());
+    const refreshCart = () => document.querySelectorAll('#foodnatiProducts .foodnati-item-card, #foodnatiRestaurantDetails .foodnati-item-card').forEach(card => card.refreshQuantity?.());
     document.addEventListener('foodnati:cartchange', refreshCart);
     document.addEventListener('foodnati:cartready', refreshCart);
     const quantityStyle = document.createElement("style");
@@ -191,6 +191,7 @@
         });
         custom.querySelector('.foodnati-qty-number').replaceChildren();syncCustom();custom.classList.add('is-open');document.body.classList.add('fnCustomOpen');
     }
+    window.openFoodnatiCustomVariants = openCustom;
     function syncCustom(){
         if(!customState)return;
         const {options,index,qty,removing}=customState,v=options[index];
