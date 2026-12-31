@@ -58,8 +58,8 @@ const max=()=>Math.max(1,track.clientWidth-thumb.offsetWidth-10);thumb.onpointer
   ];
   function init() {
     if (page) return;
-    if (!document.getElementById('fnPrivacyBungee')) {
-      const font = document.createElement('link'); font.id='fnPrivacyBungee'; font.rel='stylesheet'; font.href='https://fonts.googleapis.com/css2?family=Bungee&display=swap'; document.head.appendChild(font);
+    if (!document.getElementById('fnPrivacyFredoka')) {
+      const font = document.createElement('link'); font.id='fnPrivacyFredoka'; font.rel='stylesheet'; font.href='https://fonts.googleapis.com/css2?family=Fredoka:wght@700&display=swap'; document.head.appendChild(font);
     }
     const style=document.createElement('style'); style.id='fnPrivacyStyles'; style.textContent=`
       #fnPrivacyPage{position:fixed;inset:0;width:100%;height:100dvh;z-index:2147483100;background:#fff;color:#25252b;display:flex;flex-direction:column;font-family:'Plus Jakarta Sans',sans-serif;overflow:hidden;visibility:hidden;transform:translateX(100%);transition:transform .28s ease,visibility .28s;overscroll-behavior:none}
@@ -69,7 +69,7 @@ const max=()=>Math.max(1,track.clientWidth-thumb.offsetWidth-10);thumb.onpointer
       .fnPrivacyBack{width:30px;height:32px;padding:0;border:0;background:transparent;color:#141419;font-size:19px;cursor:pointer}
       .fnPrivacyTitle{font-size:16px;font-weight:600;margin:0}
       .fnPrivacyLayout{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);flex:1;min-height:0;overflow:hidden}.fnPrivacySidebar{overflow-y:auto;overscroll-behavior:contain;border-right:1px solid #e5e5e5;padding:8px 0 24px;min-width:0}.fnPrivacyNav{display:block;width:100%;border:0;border-left:3px solid transparent;background:white;color:#666;text-align:left;font:500 11px/1.55 'Plus Jakarta Sans',sans-serif;padding:10px 8px;overflow-wrap:anywhere;cursor:pointer}.fnPrivacyNav[aria-current=true]{border-left-color:#E82B65;color:#E82B65;background:#fff0f5;font-weight:700}.fnPrivacyContact{font-size:13px;line-height:1.8;overflow-wrap:anywhere}.fnPrivacyContact a{color:#E82B65;text-decoration:none}.fnPrivacyContent{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 12px calc(32px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}
-      .fnPrivacyBrand{font-family:'Bungee',sans-serif;font-size:30px;font-weight:400;line-height:1.2;color:#E82B65;margin:16px 16px 18px;text-align:left;flex-shrink:0}
+      .fnPrivacyBrand{font-family:'Fredoka',sans-serif;font-size:30px;font-weight:700;line-height:1.2;color:#E82B65;margin:16px 16px 18px;text-align:left;flex-shrink:0}
       .fnPrivacySection{margin:0 0 26px}.fnPrivacySection h2{font-size:15px;font-weight:800;line-height:1.5;margin:0 0 10px;color:#202124}.fnPrivacySection p{font-size:13px;font-weight:400;line-height:1.75;margin:0;color:#353535;overflow-wrap:anywhere}
       @media(min-width:700px){.fnPrivacyContent{padding-left:32px;padding-right:32px}.fnPrivacySection h2{font-size:21px}.fnPrivacySection p{font-size:16px}}
       @media(prefers-reduced-motion:reduce){#fnPrivacyPage{transition:none}}
@@ -214,8 +214,8 @@ const max=()=>Math.max(1,track.clientWidth-thumb.offsetWidth-10);thumb.onpointer
 ];
   function init() {
     if (page) return;
-    if (!document.getElementById('fnTermsBungee')) {
-      const font = document.createElement('link'); font.id='fnTermsBungee'; font.rel='stylesheet'; font.href='https://fonts.googleapis.com/css2?family=Bungee&display=swap'; document.head.appendChild(font);
+    if (!document.getElementById('fnTermsFredoka')) {
+      const font = document.createElement('link'); font.id='fnTermsFredoka'; font.rel='stylesheet'; font.href='https://fonts.googleapis.com/css2?family=Fredoka:wght@700&display=swap'; document.head.appendChild(font);
     }
     const style=document.createElement('style'); style.id='fnTermsStyles'; style.textContent=`
       #fnTermsPage{position:fixed;inset:0;width:100%;height:100dvh;z-index:2147483100;background:#fff;color:#25252b;display:flex;flex-direction:column;font-family:'Plus Jakarta Sans',sans-serif;overflow:hidden;visibility:hidden;transform:translateX(100%);transition:transform .28s ease,visibility .28s;overscroll-behavior:none}
@@ -225,7 +225,7 @@ const max=()=>Math.max(1,track.clientWidth-thumb.offsetWidth-10);thumb.onpointer
       .fnTermsBack{width:30px;height:32px;padding:0;border:0;background:transparent;color:#141419;font-size:19px;cursor:pointer}
       .fnTermsTitle{font-size:16px;font-weight:600;margin:0}
       .fnTermsLayout{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);flex:1;min-height:0;overflow:hidden}.fnTermsSidebar{overflow-y:auto;overscroll-behavior:contain;border-right:1px solid #e5e5e5;padding:8px 0 24px;min-width:0}.fnTermsNav{display:block;width:100%;border:0;border-left:3px solid transparent;background:white;color:#666;text-align:left;font:500 11px/1.55 'Plus Jakarta Sans',sans-serif;padding:10px 8px;overflow-wrap:anywhere;cursor:pointer}.fnTermsNav[aria-current=true]{border-left-color:#E82B65;color:#E82B65;background:#fff0f5;font-weight:700}.fnTermsContact{font-size:13px;line-height:1.8;overflow-wrap:anywhere}.fnTermsContact a{color:#E82B65;text-decoration:none}.fnTermsContent{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 12px calc(32px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}
-      .fnTermsBrand{font-family:'Bungee',sans-serif;font-size:30px;font-weight:400;line-height:1.2;color:#E82B65;margin:16px 16px 18px;text-align:left;flex-shrink:0}
+      .fnTermsBrand{font-family:'Fredoka',sans-serif;font-size:30px;font-weight:700;line-height:1.2;color:#E82B65;margin:16px 16px 18px;text-align:left;flex-shrink:0}
       .fnTermsSection{margin:0 0 26px}.fnTermsSection h2{font-size:15px;font-weight:800;line-height:1.5;margin:0 0 10px;color:#202124}.fnTermsSection p{font-size:13px;font-weight:400;line-height:1.75;margin:0;color:#353535;overflow-wrap:anywhere}
       @media(min-width:700px){.fnTermsContent{padding-left:32px;padding-right:32px}.fnTermsSection h2{font-size:21px}.fnTermsSection p{font-size:16px}}
       @media(prefers-reduced-motion:reduce){#fnTermsPage{transition:none}}
@@ -258,5 +258,3 @@ const max=()=>Math.max(1,track.clientWidth-thumb.offsetWidth-10);thumb.onpointer
   window.addEventListener('mithaiLogoutSuccess',()=>{if(opened){close();if(typeof window.closeMithaiSettings==='function')window.closeMithaiSettings(false);}});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
-
-
