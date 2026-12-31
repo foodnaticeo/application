@@ -53,6 +53,19 @@ async function logoutNow(){if(loggingOut)return;loggingOut=true;logout.disabled=
 logout.onclick=logoutNow;window.mithaiLogout=logoutNow;
 const actions={mithaiPastOrdersBtn:'orders',mithaiAddressesBtn:'addresses',mithaiAppSettingsBtn:'settings',mithaiHelpBtn:'help'};
 for(const [id,action] of Object.entries(actions))q('#'+id).onclick=()=>{document.dispatchEvent(new CustomEvent('foodnati:profile:'+action));};
-const rate=q('.mithai-profile-feedback');rate.setAttribute('role','button');rate.tabIndex=0;rate.onclick=()=>{const url=platform()==='android'?window.foodnatiPlayStoreURL:platform()==='ios'?window.foodnatiAppStoreURL:null;if(url)location.href=url;};rate.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();rate.click();}};
+const rate=q('.mithai-profile-feedback');rate.setAttribute('role','button');rate.tabIndex=0;rate.onclick=()=>{
+    const p=platform();
+    const playURL='https://play.google.com/store/apps/details?id=com.foodnati.foodnati';
+    if(p==='android'){
+        const bridge=window.FoodnatiAndroid||window.MithaiAndroid||window.AndroidBridge||window.Android;
+        if(typeof bridge?.openPlayStore==='function'){
+            try{bridge.openPlayStore();return;}catch(e){}
+        }
+        location.href='market://details?id=com.foodnati.foodnati';
+    }else if(p==='ios'){
+        const url=window.foodnatiAppStoreURL;
+        if(url)location.href=url;
+    }else{location.href=playURL;}
+};rate.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();rate.click();}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&page.classList.contains('is-open'))close();});
 })();
