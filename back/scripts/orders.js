@@ -311,7 +311,12 @@ let deliveredHeroEpoch=-1,deliveredHeroImage='mithai-local://images/delivered.pn
 async function resolveDeliveredHero(o,t){
  const c=getClient(),mobile=String(o.mobile_number??''),id=o.id;
  let image='mithai-local://images/delivered.png';
- try{if(c&&mobile&&id!=null){const {count,error}=await c.from('foodnati_orders').select('id',{count:'exact',head:true}).eq('mobile_number',mobile).in('order_status',['delivered','order_delivered']).lte('id',id);if(!error&&Number.isInteger(count)&&count>0)image=count%2===0?'delivered2.webp':'mithai-local://images/delivered.png';}}catch{}
+ try{if(c&&mobile&&id!=null){const {count,error}=await c.from('foodnati_orders').select('id',{count:'exact',head:true}).eq('mobile_number',mobile).in('order_status',['delivered','order_delivered']).lte('id',id);
+if(!error&&Number.isInteger(count)&&count>0)
+    image=count%2===0
+        ?'mithai-local://images/delivered2.webp'
+        :'mithai-local://images/delivered.png';
+}}catch{}
  if(t!==epoch)return;
  deliveredHeroImage=image;deliveredHeroEpoch=t;deliveredHeroPending=false;paint();
 }
