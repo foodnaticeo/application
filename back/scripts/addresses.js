@@ -11,6 +11,8 @@
         window.AndroidBridge ||
         window.Android;
 
+    const isAndroidLayout = String(window.foodnatiPlatform || "").toLowerCase() === "android" || /Android/i.test(navigator.userAgent) || !!android;
+
     const style = document.createElement("style");
 
     style.textContent = `
@@ -40,7 +42,7 @@
         }
 
         .fsa-safe {
-            height: ${android ? 15 : 44}px;
+            height: ${isAndroidLayout ? "27px" : "calc(56px + env(safe-area-inset-top, 0px))"};
             flex-shrink: 0;
         }
 
@@ -53,6 +55,8 @@
             border-bottom: 1px solid #eeeeee;
             flex-shrink: 0;
         }
+
+        ${isAndroidLayout ? "#foodnatiSavedAddressPage .fsa-back, #foodnatiSavedAddressPage .fsa-title { transform: translateY(4px); }" : ""}
 
         .fsa-back {
             width: 26px;
