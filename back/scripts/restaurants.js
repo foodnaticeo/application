@@ -135,8 +135,13 @@
                     <g stroke="#00d52b" stroke-width="2" stroke-linecap="round"><path d="M34 54L43 57 M97 57L106 53 M35 85L43 81 M98 81L106 85"/></g>
                     <g fill="#ffc400"><path d="M24 40L26 44L30 45L27 48L28 52L24 50L20 52L21 48L18 45L22 44Z M116 44L118 48L123 49L119 52L120 56L116 54L112 56L113 52L109 49L114 48Z M15 95L16 98L19 98L17 100L18 103L15 102L12 103L13 100L11 98L14 98Z"/></g>
                 </svg>
-                <img class="fnl-one" src="images/fruit1.webp" alt="">
-                <img class="fnl-two" src="images/fruit2.webp" alt="">
+               <img class="fnl-one"
+     data-local-image="images/fruit1.webp"
+     alt="">
+
+<img class="fnl-two"
+     data-local-image="images/fruit2.webp"
+     alt="">
             </div></div>
             <div class="fnl-shadow"></div>
             <div class="fnl-text">Delicious food in minutes</div>
