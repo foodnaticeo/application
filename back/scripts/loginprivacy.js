@@ -28,8 +28,8 @@ window.foodnatiLoginPrivacyReady=true;
   ];
   function init() {
     if (page) return;
-    if (!document.getElementById('fnLoginPrivacyBungee')) {
-      const font = document.createElement('link'); font.id='fnLoginPrivacyBungee'; font.rel='stylesheet'; font.href='https://fonts.googleapis.com/css2?family=Bungee&display=swap'; document.head.appendChild(font);
+    if (!document.getElementById('fnLoginPrivacyFredoka')) {
+      const font = document.createElement('link'); font.id='fnLoginPrivacyFredoka'; font.rel='stylesheet'; font.href='https://fonts.googleapis.com/css2?family=Fredoka:wght@700&display=swap'; document.head.appendChild(font);
     }
     const style=document.createElement('style'); style.id='fnLoginPrivacyStyles'; style.textContent=`
       #fnLoginPrivacyPage{position:fixed;inset:0;width:100%;height:100dvh;z-index:2147483647;background:#fff;color:#25252b;display:flex;flex-direction:column;font-family:'Plus Jakarta Sans',sans-serif;overflow:hidden;visibility:hidden;transform:translateY(100%);transition:transform .28s ease,visibility .28s;overscroll-behavior:none}
@@ -39,7 +39,7 @@ window.foodnatiLoginPrivacyReady=true;
       .fnLoginPrivacyBack{width:30px;height:32px;padding:0;border:0;background:transparent;color:#141419;font-size:19px;cursor:pointer}
       .fnLoginPrivacyTitle{font-size:16px;font-weight:600;margin:0}
       .fnLoginPrivacyLayout{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);flex:1;min-height:0;overflow:hidden}.fnLoginPrivacySidebar{overflow-y:auto;overscroll-behavior:contain;border-right:1px solid #e5e5e5;padding:8px 0 24px;min-width:0}.fnLoginPrivacyNav{display:block;width:100%;border:0;border-left:3px solid transparent;background:white;color:#666;text-align:left;font:500 11px/1.55 'Plus Jakarta Sans',sans-serif;padding:10px 8px;overflow-wrap:anywhere;cursor:pointer}.fnLoginPrivacyNav[aria-current=true]{border-left-color:#E82B65;color:#E82B65;background:#fff0f5;font-weight:700}.fnLoginPrivacyContact{font-size:13px;line-height:1.8;overflow-wrap:anywhere}.fnLoginPrivacyContact a{color:#E82B65;text-decoration:none}.fnLoginPrivacyContent{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 12px calc(32px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}
-      .fnLoginPrivacyBrand{font-family:'Bungee',sans-serif;font-size:30px;font-weight:400;line-height:1.2;color:#E82B65;margin:16px 16px 18px;text-align:left;flex-shrink:0}
+      .fnLoginPrivacyBrand{font-family:'Fredoka',sans-serif;font-size:30px;font-weight:700;line-height:1.2;color:#E82B65;margin:16px 16px 18px;text-align:left;flex-shrink:0}
       .fnLoginPrivacySection{margin:0 0 26px}.fnLoginPrivacySection h2{font-size:15px;font-weight:800;line-height:1.5;margin:0 0 10px;color:#202124}.fnLoginPrivacySection p{font-size:13px;font-weight:400;line-height:1.75;margin:0;color:#353535;overflow-wrap:anywhere}
       @media(min-width:700px){.fnLoginPrivacyContent{padding-left:32px;padding-right:32px}.fnLoginPrivacySection h2{font-size:21px}.fnLoginPrivacySection p{font-size:16px}}
       @media(prefers-reduced-motion:reduce){#fnLoginPrivacyPage{transition:none}}
@@ -183,8 +183,8 @@ window.foodnatiLoginPrivacyReady=true;
 ];
   function init() {
     if (page) return;
-    if (!document.getElementById('fnLoginTermsBungee')) {
-      const font = document.createElement('link'); font.id='fnLoginTermsBungee'; font.rel='stylesheet'; font.href='https://fonts.googleapis.com/css2?family=Bungee&display=swap'; document.head.appendChild(font);
+    if (!document.getElementById('fnLoginTermsFredoka')) {
+      const font = document.createElement('link'); font.id='fnLoginTermsFredoka'; font.rel='stylesheet'; font.href='https://fonts.googleapis.com/css2?family=Fredoka:wght@700&display=swap'; document.head.appendChild(font);
     }
     const style=document.createElement('style'); style.id='fnLoginTermsStyles'; style.textContent=`
       #fnLoginTermsPage{position:fixed;inset:0;width:100%;height:100dvh;z-index:2147483647;background:#fff;color:#25252b;display:flex;flex-direction:column;font-family:'Plus Jakarta Sans',sans-serif;overflow:hidden;visibility:hidden;transform:translateY(100%);transition:transform .28s ease,visibility .28s;overscroll-behavior:none}
@@ -194,7 +194,7 @@ window.foodnatiLoginPrivacyReady=true;
       .fnLoginTermsBack{width:30px;height:32px;padding:0;border:0;background:transparent;color:#141419;font-size:19px;cursor:pointer}
       .fnLoginTermsTitle{font-size:16px;font-weight:600;margin:0}
       .fnLoginTermsLayout{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);flex:1;min-height:0;overflow:hidden}.fnLoginTermsSidebar{overflow-y:auto;overscroll-behavior:contain;border-right:1px solid #e5e5e5;padding:8px 0 24px;min-width:0}.fnLoginTermsNav{display:block;width:100%;border:0;border-left:3px solid transparent;background:white;color:#666;text-align:left;font:500 11px/1.55 'Plus Jakarta Sans',sans-serif;padding:10px 8px;overflow-wrap:anywhere;cursor:pointer}.fnLoginTermsNav[aria-current=true]{border-left-color:#E82B65;color:#E82B65;background:#fff0f5;font-weight:700}.fnLoginTermsContact{font-size:13px;line-height:1.8;overflow-wrap:anywhere}.fnLoginTermsContact a{color:#E82B65;text-decoration:none}.fnLoginTermsContent{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 12px calc(32px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}
-      .fnLoginTermsBrand{font-family:'Bungee',sans-serif;font-size:30px;font-weight:400;line-height:1.2;color:#E82B65;margin:16px 16px 18px;text-align:left;flex-shrink:0}
+      .fnLoginTermsBrand{font-family:'Fredoka',sans-serif;font-size:30px;font-weight:700;line-height:1.2;color:#E82B65;margin:16px 16px 18px;text-align:left;flex-shrink:0}
       .fnLoginTermsSection{margin:0 0 26px}.fnLoginTermsSection h2{font-size:15px;font-weight:800;line-height:1.5;margin:0 0 10px;color:#202124}.fnLoginTermsSection p{font-size:13px;font-weight:400;line-height:1.75;margin:0;color:#353535;overflow-wrap:anywhere}
       @media(min-width:700px){.fnLoginTermsContent{padding-left:32px;padding-right:32px}.fnLoginTermsSection h2{font-size:21px}.fnLoginTermsSection p{font-size:16px}}
       @media(prefers-reduced-motion:reduce){#fnLoginTermsPage{transition:none}}
