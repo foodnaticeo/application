@@ -274,18 +274,18 @@
 
     login.innerHTML = `
 
-        <video
-            class="fn-login-video"
-            src="images/login.mp4"
-            autoplay
-            muted
-            loop
-            playsinline
-            webkit-playsinline
-            preload="metadata"
-            disablepictureinpicture
-            disableremoteplayback>
-        </video>
+      <video
+    class="fn-login-video"
+    src="mithai-local://videos/login.mp4"
+    autoplay
+    muted
+    loop
+    playsinline
+    webkit-playsinline
+    preload="metadata"
+    disablepictureinpicture
+    disableremoteplayback>
+</video>
 
         <div class="fn-login-gradient"></div>
 
