@@ -598,3 +598,7 @@
 .foodnati-restaurant-time {
     display: none;
 }
+#foodnatiRestaurants .fn-list-variant{flex-direction:column;gap:0;}
+#foodnatiRestaurants .fn-list-custom{font-size:7px;line-height:9px;font-weight:600;}
+#foodnatiRestaurants .fn-list-variant .foodnati-add-text{line-height:12px;}
+#foodnatiRestaurants .fn-list-onwards{font-size:8px;color:#777;font-weight:500;}
