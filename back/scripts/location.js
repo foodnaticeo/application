@@ -245,7 +245,17 @@ function mithaiInsidePolygon(lat, lon, polygon) {
     }
 
     // Coming Soon links: enter the official URLs here.
-    const comingSoonLinks = { instagram: '', youtube: '', about: '' };
+    const comingSoonLinks = { instagram: 'https://www.instagram.com/the_foodnati/', youtube: 'https://www.youtube.com/@TheFoodnati', about: 'https://cezonalsolutions.com/' };
+    function openComingSoonLink(url) {
+        const ios = window.webkit?.messageHandlers?.foodnatiOpenExternalLink;
+        if (typeof ios?.postMessage === 'function') { ios.postMessage(url); return; }
+        for (const name of ['FoodnatiAndroid','Android','MithaiAndroid','AndroidBridge']) {
+            const bridge = window[name];
+            if (typeof bridge?.openExternalLink === 'function') { bridge.openExternalLink(url); return; }
+            if (url !== comingSoonLinks.about && typeof bridge?.openSocialLink === 'function') { bridge.openSocialLink(url); return; }
+        }
+        window.open(url, '_blank', 'noopener,noreferrer');
+    }
     let unavailablePage;
     function updateUnavailableScreen() {
         if (!document.body) return;
@@ -312,7 +322,7 @@ function mithaiInsidePolygon(lat, lon, polygon) {
             unavailablePage.querySelector('.fu-profile').onclick = () => document.getElementById('foodnatiProfileBtn')?.click();
             unavailablePage.querySelectorAll('[data-link]').forEach(button => button.onclick = () => {
                 const url = comingSoonLinks[button.dataset.link];
-                if (url) { window.open(url, '_blank', 'noopener,noreferrer'); return; }
+                if (url) { openComingSoonLink(url); return; }
                 unavailablePage.querySelector('.fu-note')?.remove();
                 const note = document.createElement('div'); note.className = 'fu-note'; note.textContent = 'Coming soon'; note.setAttribute('role','status'); unavailablePage.appendChild(note); setTimeout(() => note.remove(), 1800);
             });
