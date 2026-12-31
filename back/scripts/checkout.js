@@ -1024,6 +1024,7 @@ if (delta < 0 && next === 0) {
   ========================================== */
 
   function openCheckout() {
+    if (document.documentElement.classList.contains("foodnati-outside-area")) return;
     const city = document.getElementById(
       "locationName"
     );
@@ -1125,6 +1126,11 @@ if (delta < 0 && next === 0) {
 
   function syncCheckoutLocation() {
     if (!screen.classList.contains("is-open")) return;
+    if (document.documentElement.classList.contains("foodnati-outside-area")) {
+      window.foodnatiCheckoutQuote = null;
+      window.closeFoodnatiCheckout?.();
+      return;
+    }
     for (const [target, source] of [["foodnatiCheckoutCity", "locationName"], ["foodnatiCheckoutAddress", "locationAddress"]]) {
       const el = document.getElementById(target);
       if (el) el.textContent = document.querySelector(target === "foodnatiCheckoutCity" ? ".foodnati-location-name span" : ".foodnati-location-address")?.textContent.trim() || document.getElementById(source)?.textContent.trim() || (target === "foodnatiCheckoutCity" ? document.body.dataset.village : localStorage.getItem("mithaiUserAddress")) || "";
