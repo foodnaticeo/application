@@ -781,3 +781,10 @@
     min-width: 0;
     overflow-wrap: anywhere;
 }
+#foodnatiRestaurantDetails .fnd-menu-products .fn-custom-button{flex-direction:column;justify-content:center;gap:0}
+#foodnatiRestaurantDetails .fnd-menu-products .fn-custom-button .foodnati-qty-add,#foodnatiRestaurantDetails .fnd-menu-products .fn-custom-button .foodnati-qty-control{height:21px;flex:0 0 21px}
+#foodnatiRestaurantDetails .fnd-menu-products .fn-custom-label{font-size:8px;font-weight:700;line-height:10px;pointer-events:none}
+#foodnatiRestaurantDetails .fnd-menu-products .fn-onwards{font-size:9px;font-weight:600;color:#858585;white-space:nowrap}
+
+#foodnatiRestaurantDetails .fnd-menu-products .foodnati-add-btn.fn-custom-button{flex-direction:column;gap:0;}
+#foodnatiRestaurantDetails .fnd-menu-products .fn-custom-button .foodnati-qty-control,#foodnatiRestaurantDetails .fnd-menu-products .fn-custom-button .foodnati-qty-add{height:21px;flex:0 0 21px;}
