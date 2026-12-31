@@ -1109,6 +1109,20 @@
         return String(value ?? "").trim().toLowerCase();
     }
 
+    function baseName(name) { return String(name || '').trim().replace(/(?:\s*[-–—]\s*|\s+|\s*\()(?:(?:mini|regular|large|half|full|quarter|small|medium|family)|(?:\d+(?:\.\d+)?\s*(?:kg|gms?|grams|pcs)))[)]?$/i, '').trim(); }
+    function groupProducts(items) {
+        const groups = new Map();
+        for (const p of items) {
+            const key = JSON.stringify([p.restaurant_id, baseName(p.product_name).toLowerCase(), normalize(p.category), normalize(p.veg_or_nonveg)]);
+            if (!groups.has(key)) groups.set(key, []);
+            if (!groups.get(key).some(v => String(v.id) === String(p.id))) groups.get(key).push(p);
+        }
+        return [...groups.values()].map(v => {
+            if (v.length === 1) return v[0];
+            v.sort((a,b) => (Number(a.foodnati_price)>0?Number(a.foodnati_price):Infinity)-(Number(b.foodnati_price)>0?Number(b.foodnati_price):Infinity));
+            return {...v[0], product_name:baseName(v[0].product_name), variants:v};
+        });
+    }
     function publishMenu() {
         const query = normalize(page.querySelector("#fndMenuSearch").value);
         const food = page.dataset.foodFilter;
@@ -1118,8 +1132,9 @@
                 (!category || normalize(item.category) === category) &&
                 (!query || normalize(item.product_name).includes(query));
         });
-        if (lowToHigh) items.sort((a, b) => Number(a.foodnati_price) - Number(b.foodnati_price));
-        renderMenu(items);
+        const grouped = groupProducts(items);
+        if (lowToHigh) grouped.sort((a, b) => Number(a.foodnati_price) - Number(b.foodnati_price));
+        renderMenu(grouped);
         window.foodnatiFilteredMenu = items;
         document.dispatchEvent(new CustomEvent("foodnati:menufilterchange", {
             detail: { restaurantId: currentRestaurantId, items, food, category, lowToHigh, query }
@@ -1366,7 +1381,7 @@
             "non vegetarian"
         ].includes(veg);
 
-        const available = Number(item.foodnati_price)>0 && normalize(item.stock_status)==="on" && normalize(currentRestaurant?.store_status)==="open";
+        const available = (item.variants||[item]).some(v=>Number(v.foodnati_price)>0 && normalize(v.stock_status)==="on") && normalize(currentRestaurant?.store_status)==="open";
 
 
         const card = document.createElement("article");
@@ -1484,7 +1499,11 @@
         const controls = shell.querySelector(".foodnati-qty-control");
         const number = shell.querySelector(".foodnati-qty-number");
         const pid = Number(item.id), rid = Number(item.restaurant_id);
-        const getQty = () => Number(window.foodnatiCart?.getQuantity?.(pid,rid) ?? 0) || 0;
+        const variants = (item.variants || []).map(v=>({...v,restaurant_name:currentRestaurant?.restaurant_name,restaurant_image:currentRestaurant?.restaurant_image,store_status:currentRestaurant?.store_status}));
+        const variantQty = v => Number(window.foodnatiCart?.getQuantity?.(v.id,rid)) || 0;
+        const getQty = () => variants.length ? variants.reduce((n,v)=>n+variantQty(v),0) : variantQty(item);
+        const openVariants = removing => window.openFoodnatiCustomVariants?.({...item,image1:imageURL(item.image1),restaurant_name:currentRestaurant?.restaurant_name,variants:variants.filter(v=>removing?variantQty(v)>0:normalize(v.stock_status)==='on'&&Number(v.foodnati_price)>0)},removing);
+        if(variants.length){shell.classList.add('fn-custom-button');const label=document.createElement('span');label.className='fn-custom-label';label.textContent='customise';shell.append(label);card.querySelector('.foodnati-item-quantity').textContent='';const onwards=document.createElement('small');onwards.className='fn-onwards';onwards.textContent=' onwards';card.querySelector('.foodnati-item-price').append(onwards);}
         let timer;
         let renderedQuantity = null;
         function render(old, next, animate) {
@@ -1514,6 +1533,7 @@
         let busy = false;
         async function change(delta) {
             if (busy || shell.getAttribute("aria-disabled") === "true" || !window.foodnatiCart) return;
+            if(variants.length){const active=variants.filter(v=>variantQty(v)>0);if(delta>0||active.length>1){openVariants(delta<0);return;}if(!active.length)return;busy=true;try{const v=active[0];await window.foodnatiCart.setQuantity(v.id,rid,variantQty(v)-1,v);}finally{busy=false;render(renderedQuantity??0,getQty(),true);}return;}
             const old = getQty();
             const next = Math.max(0, Math.min(99, old + delta));
             if (old === next) return;
@@ -1542,6 +1562,7 @@
         controls.querySelector(".foodnati-qty-plus").addEventListener("click", () => change(1));
         card.addEventListener('click', event => {
             if (event.target.closest('.foodnati-add-btn')) return;
+            if(variants.length && available){openVariants(false);return;}
             window.openFoodnatiSharedProduct?.({...item, image1: imageURL(item.image1), restaurant_name: currentRestaurant?.restaurant_name, restaurant_image: currentRestaurant?.restaurant_image, store_status: currentRestaurant?.store_status}, () => shell.getAttribute('aria-disabled') !== 'true');
         });
 
@@ -1556,7 +1577,7 @@
         const loader=element('div','fnd-menu-next-loader');loader.append(element('span','fnd-menu-next-spinner'));
         if(start)root.append(loader);
         try{
-            const ids=[...new Set(batch.map(x=>Number(x.item.id)))].filter(id=>!detailCache.has(id));
+            const ids=[...new Set(batch.flatMap(x=>(x.item.variants||[x.item]).map(v=>Number(v.id))))].filter(id=>!detailCache.has(id));
             if(ids.length){const db=window.supabaseClient||window.mithaiSupabase;const {data,error}=await db.from('foodnati').select('id,image1,quantity').in('id',ids);if(version!==renderVersion)return;if(error)throw error;for(const row of data||[])detailCache.set(Number(row.id),row);}
             if(version!==renderVersion || page.hidden)return;
             if(!start)root.replaceChildren();
@@ -1566,7 +1587,7 @@
                     const heading=element('h3','fnd-category-heading',group.name);heading.append(element('span','fnd-category-count','('+group.items.length+')'));
                     const grid=element('div','fnd-product-grid');section.append(heading,grid);root.append(section);sections.set(key,grid);
                 }
-                sections.get(key).append(makeProduct({...item,...detailCache.get(Number(item.id))}));
+                sections.get(key).append(makeProduct({...item,...detailCache.get(Number(item.id)),variants:item.variants?.map(v=>({...v,...detailCache.get(Number(v.id))}))}));
             }
             cursor+=batch.length;
             if (!start && autoScrollCategory) {
