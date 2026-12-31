@@ -61,6 +61,9 @@
         page = document.createElement("section");
 
         page.id = "foodnatiRestaurantDetails";
+        if (/Android/i.test(navigator.userAgent)) {
+            page.style.setProperty("--fnd-back-top", "31px");
+        }
         page.hidden = true;
 
         page.setAttribute("role", "dialog");
