@@ -441,7 +441,10 @@
 
     function bindQuantity(button, restaurant, item) {
 
-        const getQty = () => window.foodnatiCart?.getQuantity(item.id, restaurant.restaurant_id) || 0;
+        const variants = (item.variants || []).map(v => ({...v, restaurant_id:restaurant.restaurant_id, restaurant_name:restaurant.restaurant_name, restaurant_image:restaurant.restaurant_image, store_status:restaurant.store_status}));
+        const qty = v => Number(window.foodnatiCart?.getQuantity(v.id,restaurant.restaurant_id)) || 0;
+        const getQty = () => variants.length ? variants.reduce((n,v)=>n+qty(v),0) : qty(item);
+        const openVariants = removing => window.openFoodnatiCustomVariants?.({...item,restaurant_name:restaurant.restaurant_name,variants:variants.filter(v=>removing?qty(v)>0:String(v.stock_status).trim().toLowerCase()==='on'&&Number(v.foodnati_price)>0)},removing);
         let quantity = getQty();
         let busy = false;
 
@@ -455,7 +458,7 @@
             if (quantity === 0) {
 
                 button.innerHTML = `
-                    <span class="foodnati-add-text">ADD</span>
+                    <span class="foodnati-add-text">ADD</span>${variants.length ? '<small class="fn-list-custom">customise</small>' : ''}
                 `;
 
                 return;
@@ -586,6 +589,16 @@
                 transitioning
             ) return;
 
+            if (variants.length) {
+                if (busy) return;
+                const minus = event.target.closest('.foodnati-qty-minus');
+                const active = variants.filter(v=>qty(v)>0);
+                if (!minus || active.length>1) { openVariants(Boolean(minus)); return; }
+                if (!active.length || !window.foodnatiCart) return;
+                busy=true; const v=active[0];
+                Promise.resolve(window.foodnatiCart.setQuantity(v.id,restaurant.restaurant_id,qty(v)-1,v)).finally(()=>{busy=false;button.refreshQuantity();});
+                return;
+            }
             if (quantity === 0) {
 
                 haptic();
@@ -774,9 +787,17 @@
 
         button.dataset.available = String(price > 0 && String(item.stock_status || "").trim().toLowerCase() === "on");
         if (String(restaurant.store_status || "").trim().toLowerCase() !== "open") button.style.opacity = "0.55";
+        if (item.variants?.length) {
+            button.classList.add('fn-list-variant');
+            button.dataset.available=String(item.variants.some(v=>Number(v.foodnati_price)>0&&String(v.stock_status).trim().toLowerCase()==='on'));
+            button.disabled=button.dataset.available!=='true'||String(restaurant.store_status).trim().toLowerCase()!=='open';
+            card.querySelector('.foodnati-serving').textContent='';
+            const suffix=document.createElement('small');suffix.className='fn-list-onwards';suffix.textContent=' onwards';card.querySelector('.foodnati-item-price').append(suffix);
+        }
         bindQuantity(button, restaurant, item);
         card.addEventListener('click', event => {
             if (event.target.closest('.foodnati-add-btn')) return;
+            if(item.variants?.length && !button.disabled){button.querySelector('.foodnati-qty-plus')?.click(); if(!button.querySelector('.foodnati-qty-plus'))button.click();return;}
             window.openFoodnatiSharedProduct?.({...item, restaurant_id: restaurant.restaurant_id, restaurant_name: restaurant.restaurant_name, restaurant_image: restaurant.restaurant_image, store_status: restaurant.store_status}, () => !button.disabled);
         });
 
@@ -968,79 +989,25 @@
                 const fragment =
                     document.createDocumentFragment();
 
-                if (!prioritized) {
-                    try { assigned = await prioritizeBiryani(assigned); } catch { /* Preserve original order on metadata failure. */ }
-                    if (version !== requestVersion) return;
-                    prioritized = true;
-                }
-                let nextOffset = offset;
-
-                while (
-                    fragment.childElementCount < PAGE_SIZE &&
-                    nextOffset < assigned.length
-                ) {
-
-                    const remaining =
-                        PAGE_SIZE -
-                        fragment.childElementCount;
-
-                    const batch = assigned.slice(
-                        nextOffset,
-                        nextOffset + remaining
-                    );
-
-                    const ids = [...new Set(
-                        batch.map(
-                            item => Number(item.product_id)
-                        )
-                    )];
-
-                    const { data, error } = await db
-                        .from("foodnati")
-                        .select(`
-                            id,
-                            product_name,
-                            image1,
-                            quantity,
-                            veg_or_nonveg
-                        `)
-                        .in("id", ids);
-
-                    if (
-                        version !== requestVersion
-                    ) return;
-
-                    if (error) throw error;
-
-                    const catalog = new Map(
-                        (data || []).map(item => [
-                            Number(item.id),
-                            item
-                        ])
-                    );
-
-                    for (const assignedItem of batch) {
-
-                        const product = catalog.get(
-                            Number(assignedItem.product_id)
-                        );
-
-                        if (!product) continue;
-
-                        fragment.appendChild(
-                            createProductCard(
-                                restaurant,
-                                {
-                                    ...assignedItem,
-                                    ...product,
-                                    id: product.id
-                                }
-                            )
-                        );
+                if (!prioritized || !assigned.every(x=>x.id)) {
+                    const ids=[...new Set(assigned.map(v=>Number(v.product_id)))];
+                    const catalog=new Map();
+                    for(let i=0;i<ids.length;i+=100){
+                        const {data,error}=await db.from('foodnati').select('id,product_name,category,veg_or_nonveg').in('id',ids.slice(i,i+100));
+                        if(error)throw error;if(version!==requestVersion)return;
+                        for(const v of data||[])catalog.set(Number(v.id),v);
                     }
-
-                    nextOffset += batch.length;
+                    const base=n=>String(n||'').trim().replace(/(?:\s*[-–—]\s*|\s+|\s*\()(?:(?:mini|regular|large|half|full|quarter|small|medium|family)|(?:\d+(?:\.\d+)?\s*(?:kg|gms?|grams|pcs)))[)]?$/i,'').trim();
+                    const groups=new Map();
+                    for(const v of assigned){const meta=catalog.get(Number(v.product_id));if(!meta)continue;const item={...v,...meta};const key=JSON.stringify([base(item.product_name).toLowerCase(),item.category,item.veg_or_nonveg]);if(!groups.has(key))groups.set(key,[]);if(!groups.get(key).some(x=>x.id===item.id))groups.get(key).push(item);}
+                    assigned=[...groups.values()].map(v=>{if(v.length===1)return v[0];v.sort((a,b)=>((Number(a.foodnati_price)>0&&String(a.stock_status).toLowerCase()==='on')?Number(a.foodnati_price):Infinity)-((Number(b.foodnati_price)>0&&String(b.stock_status).toLowerCase()==='on')?Number(b.foodnati_price):Infinity));return {...v[0],product_name:base(v[0].product_name),variants:v};});
+                    if(!prioritized)assigned.sort((a,b)=>Number(/bir[yi]y?ani|biriyani/i.test(b.category+' '+b.product_name))-Number(/bir[yi]y?ani|biriyani/i.test(a.category+' '+a.product_name)));
+                    prioritized=true;
                 }
+                const batch=assigned.slice(offset,offset+PAGE_SIZE);
+                const ids=[...new Set(batch.flatMap(v=>(v.variants||[v]).map(x=>x.id)))];
+                if(ids.length){const {data,error}=await db.from('foodnati').select('id,image1,quantity').in('id',ids);if(error)throw error;if(version!==requestVersion)return;const details=new Map((data||[]).map(v=>[v.id,v]));for(const v of batch)fragment.appendChild(createProductCard(restaurant,{...v,...details.get(v.id),variants:v.variants?.map(x=>({...x,...details.get(x.id)}))}));}
+                const nextOffset=offset+batch.length;
 
                 if (
                     version !== requestVersion
