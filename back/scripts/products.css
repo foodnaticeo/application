@@ -1670,3 +1670,11 @@ body.fnCustomOpen{overflow:hidden!important}
 #fnCustomSheet .fnc-footer{border-top:1px solid #eee}
 #fnCustomSheet .fnc-submit{background:#e7fff2;color:#e91e63;-webkit-text-fill-color:#e91e63;border:1px solid #171717;box-shadow:1.5px 2px 0 #171717;min-height:42px;transition:transform .12s,box-shadow .12s}
 #fnCustomSheet .fnc-submit:active{transform:translate(1.5px,2px);box-shadow:none}
+
+/* Customisation spacing and original down-arrow close */
+#fnCustomSheet .fnc-close{display:flex;align-items:center;justify-content:center;right:auto;z-index:10;margin:0;cursor:pointer;touch-action:manipulation;-webkit-text-fill-color:#fff}
+#fnCustomSheet .fnc-close,#fnCustomSheet .fnc-close:focus,#fnCustomSheet .fnc-close:focus-visible,#fnCustomSheet .fnc-close:active,#fnCustomSheet .fnc-close:hover{outline:none!important;border:none!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent!important;appearance:none;-webkit-appearance:none}
+#fnCustomSheet .fnc-close svg{width:20px;height:20px;color:#fff;pointer-events:none}
+#fnCustomSheet .fnc-options{margin:8px 18px 0}
+#fnCustomSheet .fnc-body{padding-bottom:20px;scrollbar-width:none}
+#fnCustomSheet .fnc-footer{gap:14px;padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px));}
