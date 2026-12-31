@@ -50,6 +50,7 @@
 
     const detailsCache = new Map();
     const refreshCart = () => document.querySelectorAll('#foodnatiProducts .foodnati-item-card, #foodnatiRestaurantDetails .foodnati-item-card').forEach(card => card.refreshQuantity?.());
+    const refreshRestaurantCart = () => document.querySelectorAll('#foodnatiRestaurants .foodnati-add-btn').forEach(button => button.refreshQuantity?.());
     document.addEventListener('foodnati:cartchange', refreshCart);
     document.addEventListener('foodnati:cartready', refreshCart);
     const quantityStyle = document.createElement("style");
@@ -162,6 +163,7 @@
 
     const custom = document.createElement('div');
     custom.id='fnCustomSheet';
+    custom.style.zIndex='2147483647';
     custom.innerHTML=`<div class="fnc-backdrop"></div><section class="fnc-sheet" role="dialog" aria-modal="true" aria-label="Customise product"><button type="button" class="fnc-close" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="fnc-body"><div class="fnc-image"><img alt=""></div><header class="fnc-header"><strong></strong><span class="fnc-restaurant"></span></header><div class="fnc-options"></div></div><footer class="fnc-footer"><div class="foodnati-add-btn"><div class="foodnati-qty-control"><button type="button" class="foodnati-qty-minus">−</button><div class="foodnati-qty-number"></div><button type="button" class="foodnati-qty-plus">+</button></div></div><button type="button" class="fnc-submit"></button></footer></section>`;
     document.body.append(custom);
     let customState=null, customBusy=false, customTimer;
@@ -169,7 +171,7 @@
     function openCustom(item, removing=false){
         if(customBusy)return;
         closePopup();
-        const options=item.variants.filter(v=>removing ? Number(window.foodnatiCart?.getQuantity(v.id,v.restaurant_id))>0 : Number(v.foodnati_price)>0);
+        const options=item.variants.filter(v=>removing ? Number(window.foodnatiCart?.getQuantity(v.id,v.restaurant_id))>0 : Number(v.foodnati_price)>0 && normalize(v.stock_status)!=='off');
         if(!options.length)return;
         customState={options,index:0,qty:removing?1:Math.max(1,customCartQty(options[0])),removing};
         const img=custom.querySelector('img'); if(item.image1)img.src=item.image1;else img.removeAttribute('src');
@@ -212,7 +214,7 @@
         let ok=false;
         try{
             ok=customCartQty(v)===next || await window.foodnatiCart.setQuantity(v.id,v.restaurant_id,next,v);
-            if(ok){state.qty=customCartQty(v);refreshCart();}
+            if(ok){state.qty=customCartQty(v);refreshCart();refreshRestaurantCart();}
         }catch(e){console.error(e);}
         finally{
             customBusy=false;controls.forEach(el=>el.disabled=false);
