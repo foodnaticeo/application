@@ -411,6 +411,10 @@ function mithaiInsidePolygon(lat, lon, polygon) {
         const arrow = document.createElement('i'); arrow.className = 'fa-solid fa-caret-down'; arrow.style.marginLeft = '5px'; address.appendChild(arrow);
         unavailablePage.hidden = false;
         document.documentElement.classList.add('foodnati-outside-area');
+        if (document.getElementById("foodnatiCheckoutScreen")?.classList.contains("is-open")) {
+            window.foodnatiCheckoutQuote = null;
+            window.closeFoodnatiCheckout?.();
+        }
     }
 
     function updateHeader() {
